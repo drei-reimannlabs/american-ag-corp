@@ -1,9 +1,5 @@
 ---
-import "@fontsource-variable/roboto";
-import "@fontsource-variable/roboto-slab";
-import "@fortawesome/fontawesome-free/css/fontawesome.css";
-import "@fortawesome/fontawesome-free/css/solid.css";
-import "../style.css";
+import Site from "../layouts/Site.astro";
 import { businesses } from "../businesses";
 const benefits = [
   ["Pay", "We offer competitive pay and cap compensation for administrators."],
@@ -20,260 +16,152 @@ const benefits = [
 const photos = ["fields", "corn", "cattle"];
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>American Agriculture Corporation | FarmKit</title>
-    <meta
-      name="description"
-      content="Meet the people behind FarmKit Market, a nationwide farmers market with Midwest delivery, farm financing and roots in Wausau, Wisconsin."
-    />
-  </head>
-  <body>
-    <header>
-      <div class="wrap bar">
-        <a class="brand" href="#top">
-          <i class="fa-solid fa-wheat-awn"></i>
-          <span>
-            American Agriculture<small>Corporation</small>
-          </span>
+<Site
+  title="American Agriculture Corporation | FarmKit"
+  description="Meet the people behind FarmKit Market, a nationwide farmers market with Midwest delivery, farm financing and roots in Wausau, Wisconsin."
+>
+  <main>
+    <section class="hero" id="top">
+      {photos.map((photo, i) => (
+        <img
+          class:list={{ active: i === 0 }}
+          src={"/" + photo + ".jpg"}
+          alt=""
+          fetchpriority={i ? "low" : "high"}
+        />
+      ))}
+      <div class="copy wrap">
+        <h1>
+          American farms.
+          <br />
+          Closer than ever.
+        </h1>
+        <p>
+          We bring the farmers market online, connecting growers directly with
+          customers across all 50 states.
+        </p>
+        <a class="btn" href="#work">
+          Explore FarmKit <i class="fa-solid fa-arrow-down"></i>
         </a>
-        <button
-          id="menu"
-          aria-label="Menu"
-          aria-expanded="false"
-          aria-controls="nav"
-        >
-          <i class="fa-solid fa-bars"></i>
-        </button>
-        <nav id="nav">
-          <a href="#work">Our businesses</a>
-          <a href="#company">Our story</a>
-          <a href="#ownership">Ownership</a>
-          <a class="outline" href="#people">
-            Life at AAC <i class="fa-solid fa-arrow-down"></i>
-          </a>
-        </nav>
       </div>
-    </header>
-    <main>
-      <section class="hero" id="top">
-        {photos.map((photo, i) => (
-          <img
-            class:list={{ active: i === 0 }}
-            src={"/" + photo + ".jpg"}
-            alt=""
-            fetchpriority={i ? "low" : "high"}
-          />
-        ))}
-        <div class="copy wrap">
-          <h1>
-            American farms.
-            <br />
-            Closer than ever.
-          </h1>
-          <p>
-            We bring the farmers market online, connecting growers directly with
-            customers across all 50 states.
-          </p>
-          <a class="btn" href="#work">
-            Explore FarmKit <i class="fa-solid fa-arrow-down"></i>
-          </a>
-        </div>
-        <div class="rail wrap">
-          <div>
-            <strong>150,000+</strong>Active sellers
-          </div>
-          <div>
-            <strong>35M</strong>Daily customers
-          </div>
-          <div>
-            <strong>120M</strong>Monthly active accounts
-          </div>
-          <div class="controls">
-            <button aria-label="Previous photo">
-              <i class="fa-solid fa-arrow-left"></i>
-            </button>
-            <span aria-live="polite">01 / 03</span>
-            <button aria-label="Next photo">
-              <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
-        </div>
-      </section>
-      <section class="wrap split pad" id="work">
+      <div class="rail wrap">
         <div>
-          <div class="label">Our businesses</div>
-          <h2>Beyond the farm stand.</h2>
+          <strong>150,000+</strong>Active sellers
+        </div>
+        <div>
+          <strong>35M</strong>Daily customers
+        </div>
+        <div>
+          <strong>120M</strong>Monthly active accounts
+        </div>
+        <div class="controls">
+          <button aria-label="Previous photo">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <span aria-live="polite">01 / 03</span>
+          <button aria-label="Next photo">
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="wrap split pad" id="work">
+      <div>
+        <div class="label">Our businesses</div>
+        <h2>Beyond the farm stand.</h2>
+        <img
+          loading="lazy"
+          src="/market.jpg"
+          alt="Fresh carrots and leeks at a farmers market"
+        />
+      </div>
+      <div id="farm-kit">
+        {businesses.map(({ name, icon, text, slug }, i) => (
+          <details name="business" open={i === 0}>
+            <summary>
+              <i class={"fa-solid fa-" + icon}></i>
+              {name}
+              <i class="fa-solid fa-plus"></i>
+            </summary>
+            {text.map((line) => (
+              <p>{line}</p>
+            ))}
+            <a class="learn" href={"/businesses/" + slug + "/"}>
+              Explore {name} <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </details>
+        ))}
+      </div>
+    </section>
+    <section id="company" class="dark pad">
+      <div class="wrap split">
+        <div id="history">
+          <div class="label">Our story</div>
+          <h2>It started in Wausau.</h2>
+          <p>
+            In 2014, 17-year-old Ethan Reimann built Farm Kit at Reimann Labs
+            LLC. His idea was simple. Even when the Saturday market closed,
+            neighbors should still be able to find a farm and order food for
+            pickup.
+          </p>
+          <p>
+            Online payments followed. By 19, Ethan was making a living from the
+            project, and in 2016 it became Farm Kit Corporation. The market
+            spread from central Wisconsin across the state and into the Midwest.
+          </p>
+          <p>
+            In 2026, twelve years on, FarmKit Market serves the whole country.
+            American Agriculture Corporation still calls Wausau home.
+          </p>
+        </div>
+        <div>
           <img
             loading="lazy"
-            src="/market.jpg"
-            alt="Fresh carrots and leeks at a farmers market"
+            src="/seedlings.jpg"
+            alt="A grower tending seedlings by hand"
           />
-        </div>
-        <div id="farm-kit">
-          {businesses.map(({ name, icon, text }, i) => (
-            <details name="business" open={i === 0}>
-              <summary>
-                <i class={"fa-solid fa-" + icon}></i>
-                {name}
-                <i class="fa-solid fa-plus"></i>
-              </summary>
-              {text.map((line) => (
-                <p>{line}</p>
-              ))}
-            </details>
-          ))}
-        </div>
-      </section>
-      <section id="company" class="dark pad">
-        <div class="wrap split">
-          <div id="history">
-            <div class="label">Our story</div>
-            <h2>It started in Wausau.</h2>
-            <p>
-              In 2014, 17-year-old Ethan Reimann built Farm Kit at Reimann Labs
-              LLC. His idea was simple. Even when the Saturday market closed,
-              neighbors should still be able to find a farm and order food for
-              pickup.
-            </p>
-            <p>
-              Online payments followed. By 19, Ethan was making a living from
-              the project, and in 2016 it became Farm Kit Corporation. The
-              market spread from central Wisconsin across the state and into the
-              Midwest.
-            </p>
-            <p>
-              In 2026, twelve years on, FarmKit Market serves the whole country.
-              American Agriculture Corporation still calls Wausau home.
-            </p>
-          </div>
-          <div>
-            <img
-              loading="lazy"
-              src="/seedlings.jpg"
-              alt="A grower tending seedlings by hand"
-            />
-            <h3>102 Fulton St, Wausau, WI</h3>
-            <p>
-              Our 14-story headquarters was built for AAC in red brick and
-              limestone, with parking underground.
-            </p>
-          </div>
-        </div>
-      </section>
-      <section class="wrap pad split" id="ownership">
-        <div>
-          <div class="label">Ownership</div>
-          <h2>
-            Employees own <em>90%</em> of AAC.
-          </h2>
+          <h3>102 Fulton St, Wausau, WI</h3>
           <p>
-            We’re a privately held Wisconsin corporation. After one year with
-            us, employees share in ownership benefits. Ethan Reimann holds the
-            remaining 10% of the company and all voting shares.
+            Our 14-story headquarters was built for AAC in red brick and
+            limestone, with parking underground.
           </p>
         </div>
-        <div id="people">
-          <div class="label">Life at AAC</div>
-          {benefits.map(([name, description]) => (
-            <div class="benefit">
-              <h3>{name}</h3>
-              <p>{description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-    </main>
-    <footer class="dark">
-      <div class="wrap">
-        <div>
-          <h3>American Agriculture Corporation</h3>
-          <address>
-            102 Fulton St
-            <br />
-            Wausau, Wisconsin
-          </address>
-        </div>
-        <div>
-          <a href="#work">Our businesses</a>
-          <a href="#company">Our story</a>
-        </div>
-        <div>
-          <a href="#ownership">Ownership</a>
-          <a href="#people">Life at AAC</a>
-        </div>
-        <a href="#top">
-          Back to top <i class="fa-solid fa-arrow-up"></i>
-        </a>
-        <small>© 2026 American Agriculture Corporation</small>
       </div>
-    </footer>
-    <script>
-      const header = document.querySelector("header")!;
-      const menu = document.querySelector("#menu")!;
-      function updateHeader() {
-        header.classList.toggle("solid", window.scrollY > 32);
-      }
-      updateHeader();
-      window.addEventListener("scroll", updateHeader, { passive: true });
-      function toggleMenu(open: boolean) {
-        menu.setAttribute("aria-expanded", String(open));
-        menu.firstElementChild!.className = open
-          ? "fa-solid fa-xmark"
-          : "fa-solid fa-bars";
-        document.body.classList.toggle("open", open);
-      }
-      menu.addEventListener("click", () =>
-        toggleMenu(!document.body.classList.contains("open")),
-      );
-      header.addEventListener("click", (event) => {
-        if ((event.target as Element).closest("a")) toggleMenu(false);
+    </section>
+    <section class="wrap pad split" id="ownership">
+      <div>
+        <div class="label">Ownership</div>
+        <h2>
+          Employees own <em>90%</em> of AAC.
+        </h2>
+        <p>
+          We’re a privately held Wisconsin corporation. After one year with us,
+          employees share in ownership benefits. Ethan Reimann holds the
+          remaining 10% of the company and all voting shares.
+        </p>
+      </div>
+      <div id="people">
+        <div class="label">Life at AAC</div>
+        {benefits.map(([name, description]) => (
+          <div class="benefit">
+            <h3>{name}</h3>
+            <p>{description}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
+  <script>
+    const photos = document.querySelectorAll(".hero img");
+    let current = 0;
+    document.querySelectorAll(".controls button").forEach((button, i) => {
+      button.addEventListener("click", () => {
+        photos[current].classList.remove("active");
+        current = (current + photos.length + (i ? 1 : -1)) % photos.length;
+        photos[current].classList.add("active");
+        document.querySelector(".controls span")!.textContent =
+          "0" + (current + 1) + " / 03";
       });
-      document.addEventListener("keydown", (event) => {
-        if (!document.body.classList.contains("open")) return;
-        if (event.key === "Escape") {
-          toggleMenu(false);
-          menu.focus();
-        }
-        if (event.key === "Tab") {
-          const first = header.querySelector("a")!;
-          const last = header.querySelector("nav a:last-child") as HTMLElement;
-          if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-          }
-        }
-      });
-      matchMedia("(max-width: 900px)").addEventListener("change", () =>
-        toggleMenu(false),
-      );
-      document.querySelectorAll("summary").forEach((summary) => {
-        summary.addEventListener("click", () => {
-          requestAnimationFrame(() => {
-            const bounds = summary.getBoundingClientRect();
-            if (bounds.top < header.offsetHeight || bounds.bottom > innerHeight - 128) {
-              summary.scrollIntoView({ block: "start" });
-            }
-          });
-        });
-      });
-      const photos = document.querySelectorAll(".hero img");
-      let current = 0;
-      document.querySelectorAll(".controls button").forEach((button, i) => {
-        button.addEventListener("click", () => {
-          photos[current].classList.remove("active");
-          current = (current + photos.length + (i ? 1 : -1)) % photos.length;
-          photos[current].classList.add("active");
-          document.querySelector(".controls span")!.textContent =
-            "0" + (current + 1) + " / 03";
-        });
-      });
-    </script>
-  </body>
-</html>
+    });
+  </script>
+</Site>

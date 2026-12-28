@@ -1,0 +1,144 @@
+---
+import type { Slug } from "../guides";
+interface Props {
+  slug: Slug;
+}
+const { slug } = Astro.props;
+type Field = [string, number, number?, number?];
+const plans: Partial<
+  Record<
+    Slug,
+    { title: string; description: string; fields: Field[]; label: string }
+  >
+> = {
+  "farmkit-distribution": {
+    title: "What will delivery cost?",
+    description:
+      "Count each product in your order. The delivery fee is $2.50 per product anywhere in our Midwest network.",
+    fields: [["Products", 3, 1, 1]],
+    label: "Delivery fee",
+  },
+  "farmkit-card": {
+    title: "Compare checkout fees",
+    description:
+      "Enter the purchase amount before fees. Compare a standard card at 2.9% with FarmKit Card at 0%. This comparison excludes delivery and interest.",
+    fields: [["Purchase amount ($)", 100]],
+    label: "Transaction fee saved",
+  },
+  "farmkit-capital": {
+    title: "Estimate seasonal interest",
+    description:
+      "This illustration assumes a constant balance, simple annual interest and a 365-day year. It excludes fees and compounding. The starting rate is the lowest advertised rate. Actual credit terms vary.",
+    fields: [
+      ["Balance ($)", 8000],
+      ["Annual rate (%)", 1.99, 0.01, 0],
+      ["Days outstanding", 90, 1, 1],
+    ],
+    label: "Illustrative interest",
+  },
+  "farmkit-growth": {
+    title: "Find your funding gap",
+    description:
+      "Start with your total project estimate, including installation. Subtract the cash you can commit and grants already awarded. Set grants to zero to compare a scenario without grants.",
+    fields: [
+      ["Project cost ($)", 75000],
+      ["Available cash ($)", 15000],
+      ["Confirmed grants ($)", 10000],
+    ],
+    label: "Remaining funding need",
+  },
+};
+const plan = plans[slug];
+---
+
+{plan && (
+  <section
+    class="planner"
+    id="planner"
+    data-kind={slug}
+    aria-labelledby="tool-title"
+    hidden
+  >
+    <div class="wrap split">
+      <div>
+        <div class="label">Planning tool</div>
+        <h2 id="tool-title">{plan.title}</h2>
+        <p>{plan.description}</p>
+      </div>
+      <div class="inputs">
+        {plan.fields.map(([name, value, step = 0.01, min = 0]) => (
+          <label>
+            {name}
+            <input
+              type="number"
+              min={min}
+              step={step}
+              max={name.includes("%") ? 100 : 999999999}
+              value={value}
+              required
+              inputmode={step === 1 ? "numeric" : "decimal"}
+            />
+          </label>
+        ))}
+        <div class="result">
+          {plan.label}
+          <output aria-live="polite"></output>
+        </div>
+        <small class="formula"></small>
+      </div>
+    </div>
+  </section>
+)}
+<script>
+  const money = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  });
+  document.querySelectorAll<HTMLElement>(".planner").forEach((section) => {
+    const inputs = Array.from(section.querySelectorAll("input"));
+    const result = section.querySelector("output")!;
+    const formula = section.querySelector(".formula")!;
+    function update() {
+      const invalid = inputs.find((field) => !field.validity.valid);
+      if (invalid) {
+        result.value = "—";
+        formula.textContent = invalid.validationMessage;
+        return;
+      }
+      const [a, b, c] = inputs.map((field) => field.valueAsNumber);
+      let amount = 0;
+      let note = "";
+      switch (section.dataset.kind) {
+        case "farmkit-distribution":
+          amount = a * 2.5;
+          note = a + " × $2.50 per product";
+          break;
+        case "farmkit-card":
+          amount = Math.round((a * 100 * 29) / 1000) / 100;
+          note =
+            "Standard card fee " +
+            money.format(amount) +
+            " · FarmKit Card fee $0.00";
+          break;
+        case "farmkit-capital":
+          amount = (((a * b) / 100) * c) / 365;
+          note = money.format(a) + " × " + b + "% × " + c + " / 365";
+          break;
+        case "farmkit-growth":
+          amount = Math.max(0, a - b - c);
+          note =
+            "Funding available " +
+            money.format(b + c) +
+            " · Project cost " +
+            money.format(a);
+          break;
+      }
+      result.value = money.format(amount);
+      formula.textContent = note;
+    }
+    section.addEventListener("input", update);
+    update();
+    section.hidden = false;
+    document.getElementById("tool-link")?.removeAttribute("hidden");
+  });
+</script>

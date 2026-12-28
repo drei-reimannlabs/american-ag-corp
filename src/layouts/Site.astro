@@ -1,0 +1,137 @@
+---
+import "@fontsource-variable/roboto";
+import "@fontsource-variable/roboto-slab";
+import "@fortawesome/fontawesome-free/css/fontawesome.css";
+import "@fortawesome/fontawesome-free/css/solid.css";
+import "../style.css";
+import { businesses } from "../businesses";
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/">
+          <i class="fa-solid fa-wheat-awn"></i>
+          <span>
+            American Agriculture<small>Corporation</small>
+          </span>
+        </a>
+        <button
+          id="menu"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="nav"
+        >
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <nav id="nav">
+          <a href="/#work">Our businesses</a>
+          <a href="/#company">Our story</a>
+          <a href="/#ownership">Ownership</a>
+          <a class="outline" href="/#people">
+            Life at AAC <i class="fa-solid fa-arrow-down"></i>
+          </a>
+        </nav>
+      </div>
+    </header>
+    <slot />
+    <footer class="dark">
+      <div class="wrap">
+        <div>
+          <h3>American Agriculture Corporation</h3>
+          <address>
+            102 Fulton St
+            <br />
+            Wausau, Wisconsin
+          </address>
+        </div>
+        <div>
+          <a href="/#work">Our businesses</a>
+          <a href="/#company">Our story</a>
+        </div>
+        <div>
+          {businesses.map((b) => (
+            <a href={"/businesses/" + b.slug + "/"}>{b.name}</a>
+          ))}
+        </div>
+        <div>
+          <a href="/#ownership">Ownership</a>
+          <a href="/#people">Life at AAC</a>
+        </div>
+        <a href="#top">
+          Back to top <i class="fa-solid fa-arrow-up"></i>
+        </a>
+        <small>© 2026 American Agriculture Corporation</small>
+      </div>
+    </footer>
+    <script>
+      const header = document.querySelector("header")!;
+      const menu = document.querySelector("#menu")!;
+      function updateHeader() {
+        header.classList.toggle("solid", window.scrollY > 32);
+      }
+      updateHeader();
+      window.addEventListener("scroll", updateHeader, { passive: true });
+      function toggleMenu(open: boolean) {
+        menu.setAttribute("aria-expanded", String(open));
+        menu.firstElementChild!.className = open
+          ? "fa-solid fa-xmark"
+          : "fa-solid fa-bars";
+        document.body.classList.toggle("open", open);
+      }
+      menu.addEventListener("click", () =>
+        toggleMenu(!document.body.classList.contains("open")),
+      );
+      header.addEventListener("click", (event) => {
+        if ((event.target as Element).closest("a")) toggleMenu(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (!document.body.classList.contains("open")) return;
+        if (event.key === "Escape") {
+          toggleMenu(false);
+          menu.focus();
+        }
+        if (event.key === "Tab") {
+          const first = header.querySelector("a")!;
+          const last = header.querySelector("nav a:last-child") as HTMLElement;
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+      matchMedia("(max-width: 900px)").addEventListener("change", () =>
+        toggleMenu(false),
+      );
+      document.querySelectorAll("summary").forEach((summary) => {
+        summary.addEventListener("click", () => {
+          requestAnimationFrame(() => {
+            const bounds = summary.getBoundingClientRect();
+            if (
+              bounds.top < header.offsetHeight ||
+              bounds.bottom > innerHeight - 128
+            ) {
+              summary.scrollIntoView({ block: "start" });
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

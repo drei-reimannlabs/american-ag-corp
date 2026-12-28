@@ -1,5 +1,6 @@
 export const businesses = [
   {
+    slug: "farmkit-market",
     name: "FarmKit Market",
     icon: "basket-shopping",
     text: [
@@ -8,6 +9,7 @@ export const businesses = [
     ],
   },
   {
+    slug: "farmkit-distribution",
     name: "FarmKit Distribution",
     icon: "truck-fast",
     text: [
@@ -17,6 +19,7 @@ export const businesses = [
     ],
   },
   {
+    slug: "farmkit-capital",
     name: "FarmKit Capital",
     icon: "coins",
     text: [
@@ -24,6 +27,7 @@ export const businesses = [
     ],
   },
   {
+    slug: "farmkit-card",
     name: "FarmKit Card",
     icon: "credit-card",
     text: [
@@ -32,6 +36,7 @@ export const businesses = [
     ],
   },
   {
+    slug: "farmkit-growth",
     name: "FarmKit Growth",
     icon: "seedling",
     text: [
@@ -39,10 +44,11 @@ export const businesses = [
     ],
   },
   {
+    slug: "bestwest",
     name: "BestWest",
     icon: "cow",
     text: [
       "FarmKit farms supply the milk for BestWest dairy products, available at Target stores across the Midwest. AAC processes all BestWest dairy at fully solar-powered plants in Wisconsin and Michigan.",
     ],
   },
-];
+] as const;

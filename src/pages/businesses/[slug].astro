@@ -1,0 +1,132 @@
+---
+import Site from "../../layouts/Site.astro";
+import Planner from "../../components/Planner.astro";
+import { businesses } from "../../businesses";
+import { guides } from "../../guides";
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+export const getStaticPaths = (() =>
+  businesses.map((business) => ({
+    params: { slug: business.slug },
+    props: { business },
+  }))) satisfies GetStaticPaths;
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { business } = Astro.props;
+const { slug, name, icon } = business;
+const page = guides[slug];
+const toolLabel = {
+  "farmkit-card": "Compare fees",
+  "farmkit-distribution": "Delivery cost",
+  "farmkit-capital": "Interest estimate",
+  "farmkit-growth": "Funding gap",
+  "farmkit-market": null,
+  bestwest: null,
+}[slug];
+---
+
+<Site
+  title={name + " | American Agriculture Corporation"}
+  description={page.intro}
+>
+  <main class="guide">
+    <section id="top" class="cover">
+      <img fetchpriority="high" src={"/" + page.hero + ".jpg"} alt="" />
+      <div class="wrap">
+        <a class="crumb" href="/#work">
+          <i class="fa-solid fa-arrow-left"></i> Our businesses
+        </a>
+        <h1>{name}</h1>
+        <p>{page.intro}</p>
+      </div>
+    </section>
+    <div class="wrap jump">
+      <a href="#overview">Overview</a>
+      {toolLabel ? (
+        <a hidden id="tool-link" href="#planner">
+          {toolLabel}
+        </a>
+      ) : (
+        <a href="#approach">
+          {slug === "bestwest" ? "Find a store" : "For farms"}
+        </a>
+      )}
+      <a href="#questions">FAQs</a>
+    </div>
+    <section class="wrap split chapter" id="overview">
+      <div>
+        <div class="label">
+          <i class={"fa-solid fa-" + icon}></i>
+          {name}
+        </div>
+        <h2>{page.heading}</h2>
+      </div>
+      <div>
+        {page.steps.map(([title, text], i) => (
+          <div class="step">
+            <span>0{i + 1}</span>
+            <div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+    <section class="dark" id="approach">
+      <div class="wrap split feature">
+        <img src={"/" + page.photo + ".jpg"} loading="lazy" alt={page.alt} />
+        <div>
+          <h2>{page.feature}</h2>
+          <p>{page.story}</p>
+          {slug === "bestwest" && (
+            <a
+              class="btn"
+              href="https://www.target.com/store-locator/find-stores"
+            >
+              Find a Target store{" "}
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+          )}
+          {slug === "farmkit-market" && (
+            <a class="btn" href="/businesses/farmkit-distribution/">
+              Explore delivery <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+    <Planner slug={slug} />
+    <section class="wrap split chapter" id="questions">
+      <div>
+        <div class="label">More about {name}</div>
+        <h2>Common questions</h2>
+      </div>
+      <div>
+        {page.questions.map(([q, a]) => (
+          <details>
+            <summary>
+              {q}
+              <i class="fa-solid fa-plus"></i>
+            </summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+    <section class="wrap related">
+      <div class="label">Related businesses</div>
+      <div class="split">
+        {page.related.map((key) => {
+          const other = businesses.find((b) => b.slug === key)!;
+          return (
+            <a href={"/businesses/" + key + "/"}>
+              <h3>
+                {other.name} <i class="fa-solid fa-arrow-right"></i>
+              </h3>
+              <p>{guides[key].intro}</p>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  </main>
+</Site>
