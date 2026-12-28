@@ -7,7 +7,7 @@ Astro static site set in 2026. Use Node 24 and npm.
 - `npm run build` generates the static site in dist/.
 - `npm run preview` serves the latest build.
 
-Edit the homepage and carousel in src/pages/index.astro and the responsive styles in src/style.css. The Farm Kit button currently leads to the product overview.
+Edit the homepage in `src/pages/index.astro`, business descriptions in `src/businesses.ts` and responsive styles in `src/style.css`.
 
 ## Assets
 
