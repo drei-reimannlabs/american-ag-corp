@@ -1,0 +1,81 @@
+---
+import Site from "../../layouts/Site.astro";
+import Photo from "../../components/Photo.astro";
+import DirectoryFilter from "../../components/DirectoryFilter.astro";
+import { jobs, benefits } from "../../data/jobs";
+---
+
+<Site
+  title="Careers | American Agriculture Corporation"
+  description="Explore open roles in Wisconsin and Michigan, compare pay ranges, find a shift and learn about employee ownership."
+>
+  <main id="top" class="careers">
+    <section class="people-hero">
+      <Photo src="/team.jpg" alt="" loading="eager" fetchpriority="high" />
+      <div>
+        <h1>Work at AAC</h1>
+        <p>
+          On a delivery route, in a dairy plant or at our Wausau office, your
+          work helps a grower get paid for the next harvest.
+        </p>
+        <a href="#openings" class="btn gold">
+          See {jobs.length} open roles <i class="fa-solid fa-arrow-down"></i>
+        </a>
+      </div>
+    </section>
+    <section class="wrap pad" id="openings">
+      <h2>Open positions</h2>
+      <DirectoryFilter
+        label="Team"
+        options={[...new Set(jobs.map((j) => j.team))]}
+        locationOptions={[...new Set(jobs.map((j) => j.location))]}
+        noun="role"
+        placeholder="Title, team or job ID"
+      >
+        {jobs.map((job) => (
+          <a
+            class="job-row"
+            data-row
+            data-id={job.id}
+            data-group={job.team}
+            data-place={job.location}
+            href={"/careers/" + job.id.toLowerCase() + "/"}
+          >
+            <div>
+              <small>
+                {job.team} · {job.id}
+              </small>
+              <h3>{job.title}</h3>
+            </div>
+            <span>{job.location}</span>
+            <span>{job.pay}</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        ))}
+      </DirectoryFilter>
+    </section>
+    <section id="benefits" class="wash">
+      <div class="wrap pad split">
+        <div>
+          <h2>Life at AAC</h2>
+          <p>
+            We’re a private Wisconsin company. Our employees hold 90% of the
+            business together.
+          </p>
+          <a class="text-link" href="/company/#ownership">
+            Ownership & voting <i class="fa-solid fa-arrow-right"></i>
+          </a>
+          <Photo src="/technician.jpg" alt="" class="staff-photo" />
+        </div>
+        <div>
+          {benefits.map(([name, body]) => (
+            <div class="benefit">
+              <h3>{name}</h3>
+              <p>{body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+</Site>

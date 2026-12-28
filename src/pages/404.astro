@@ -1,0 +1,50 @@
+---
+import Site from "../layouts/Site.astro";
+import Photo from "../components/Photo.astro";
+---
+
+<Site
+  title="Page not found | American Agriculture Corporation"
+  description="Search AAC or return to the homepage."
+>
+  <main id="top" class="wrap pad split missing">
+    <div>
+      <small>404</small>
+      <h1 class="page-title">We can’t find that page.</h1>
+      <p>
+        Search for a business, an open role or a story. For questions about an
+        order, try the <a href="/help/">help center</a>.
+      </p>
+      <div class="actions">
+        <button class="open-search btn" aria-haspopup="dialog">
+          Search AAC <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+        <a href="/">
+          Return home <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+    <Photo loading="eager" src="/barn.jpg" alt="" />
+  </main>
+</Site>
+<style>
+  .missing {
+    align-items: center;
+  }
+  small {
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--rust);
+  }
+  h1 {
+    color: var(--green);
+    margin-block: 18px;
+  }
+  p a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .actions {
+    margin-top: 24px;
+  }
+</style>

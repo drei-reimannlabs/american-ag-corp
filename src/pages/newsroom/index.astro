@@ -1,0 +1,90 @@
+---
+import Site from "../../layouts/Site.astro";
+import Photo from "../../components/Photo.astro";
+import DirectoryFilter from "../../components/DirectoryFilter.astro";
+import { articles, newsDate } from "../../data/news";
+const lead = articles[0];
+---
+
+<Site
+  title="Newsroom | American Agriculture Corporation"
+  description="Reporting from our farms, distribution centers and Wausau headquarters. Find company stories and media resources."
+>
+  <main id="top" class="wrap journal">
+    <div class="mast">
+      <h1>Newsroom</h1>
+      <a class="text-link" href="#press">
+        Press resources <i class="fa-solid fa-arrow-down"></i>
+      </a>
+    </div>
+    <a class="lead-story" href={"/newsroom/" + lead.slug + "/"}>
+      <Photo
+        src={"/" + lead.image + ".jpg"}
+        loading="eager"
+        fetchpriority="high"
+        alt={lead.alt}
+      />
+      <div>
+        <div class="meta">
+          {lead.topic}
+          <time datetime={lead.date}>{newsDate(lead.date)}</time>
+        </div>
+        <h2>{lead.title}</h2>
+        <p>{lead.deck}</p>
+        <span class="text-link">
+          Read story <i class="fa-solid fa-arrow-right"></i>
+        </span>
+      </div>
+    </a>
+    <section id="archive" class="pad">
+      <h2>All stories</h2>
+      <DirectoryFilter
+        label="Topic"
+        noun="story"
+        options={[...new Set(articles.map((a) => a.topic))]}
+        placeholder="Search the archive"
+      >
+        {articles.map((a) => (
+          <a
+            data-row
+            data-group={a.topic}
+            class="story-row"
+            href={"/newsroom/" + a.slug + "/"}
+          >
+            <Photo
+              src={"/" + a.image + ".jpg"}
+              variant="small"
+              alt={a.alt}
+              loading="lazy"
+            />
+            <div>
+              <div class="meta">
+                {a.topic} <time datetime={a.date}>{newsDate(a.date)}</time>
+              </div>
+              <h3>{a.title}</h3>
+            </div>
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        ))}
+      </DirectoryFilter>
+    </section>
+    <section id="press" class="split">
+      <h2>Press resources</h2>
+      <div>
+        <h3>About AAC</h3>
+        <p>
+          American Agriculture Corporation is a privately held Wisconsin company
+          based in Wausau. Founded in 2014 as Farm Kit, it operates FarmKit
+          Market, Distribution, Capital, Card and Growth, and the BestWest dairy
+          brand.
+        </p>
+        <a href="/newsroom/fact-sheet/" class="text-link">
+          Print or save the fact sheet <i class="fa-solid fa-arrow-right"></i>
+        </a>
+        <a class="text-link" href="/aac-fact-sheet.txt" download>
+          Download fact sheet · TXT <i class="fa-solid fa-download"></i>
+        </a>
+      </div>
+    </section>
+  </main>
+</Site>

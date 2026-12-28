@@ -1,5 +1,11 @@
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 export function initMotion(signal: AbortSignal) {
+  function revealAnswer() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }
+  revealAnswer();
+  window.addEventListener("hashchange", revealAnswer, { signal });
   // Retain native summary semantics and keep closing content visible until it folds away.
   document.querySelectorAll("details").forEach((panel) => {
     const summary = panel.querySelector("summary")!;
@@ -9,7 +15,7 @@ export function initMotion(signal: AbortSignal) {
       "click",
       (event) => {
         event.preventDefault();
-        expanded = !expanded;
+        expanded = animation?.playState === "running" ? !expanded : !panel.open;
         const from = panel.getBoundingClientRect().height;
         animation?.cancel();
         if (reduced.matches) {
@@ -33,25 +39,25 @@ export function initMotion(signal: AbortSignal) {
       { signal },
     );
   });
-  if (reduced.matches) return;
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      observer.unobserve(entry.target);
-      if (entry.boundingClientRect.top > 60)
-        entry.target.animate(
-          [
-            { opacity: 0, transform: "translateY(22px)" },
-            { opacity: 1, transform: "none" },
-          ],
-          { duration: 600, easing: "cubic-bezier(.16,1,.3,1)" },
-        );
-    }
-  });
-  document
-    .querySelectorAll(
-      ".tile, .step, .feature img, .benefit, .related a, .chapter h2, .inputs",
-    )
-    .forEach((el) => observer.observe(el));
-  signal.addEventListener("abort", () => observer.disconnect());
+}
+
+// Update the readable value immediately, then settle it into place.
+// Repeated slider events retarget the same element without queuing transitions.
+const updates = new WeakMap<Element, Animation>();
+export function settleValue(node: Element, value: string) {
+  if (node.textContent === value) return;
+  const previous = node.textContent;
+  node.textContent = value;
+  updates.get(node)?.cancel();
+  if (!previous || reduced.matches || !node.getClientRects().length) return;
+  updates.set(
+    node,
+    node.animate(
+      [
+        { opacity: 0.54, transform: "translateY(3px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 210, easing: "cubic-bezier(.2,.72,.3,1)" },
+    ),
+  );
 }

@@ -1,0 +1,175 @@
+---
+import Photo from "./Photo.astro";
+import { groceries } from "../data/groceries";
+---
+
+<div class="market-window">
+  <div class="market-head">
+    <b>FarmKit</b>
+    <span>Sample order</span>
+    <button class="basket-button" aria-expanded="false" aria-controls="basket">
+      <i class="fa-solid fa-basket-shopping"></i> Basket <b data-count>0</b>
+    </button>
+  </div>
+  <div id="shelf">
+    <h3>Rib River Farm</h3>
+    <small>Marathon County, WI &nbsp; · &nbsp; Pickup or delivery</small>
+    <div class="stock">
+      {groceries.map(([title, img, unit, cents]) => (
+        <div class="stock-row" data-cents={cents}>
+          <Photo
+            src={"/" + img + ".jpg"}
+            loading="eager"
+            variant="small"
+            alt=""
+          />
+          <div>
+            <b>{title}</b>
+            <span>
+              ${(cents / 100).toFixed(2)} / {unit}
+            </span>
+          </div>
+          <div class="stepper">
+            <button aria-label={"Remove one " + title} disabled>
+              −
+            </button>
+            <span>0</span>
+            <button aria-label={"Add one " + title}>+</button>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div id="basket" hidden>
+    <h3>Your basket</h3>
+    <div class="basket-list">
+      {groceries.map(([title]) => (
+        <div class="line-item" hidden>
+          <span>{title}</span>
+          <b></b>
+        </div>
+      ))}
+    </div>
+    <p class="no-items">
+      Your basket is empty. Choose a product from the farm stand to compare
+      pickup and delivery.
+    </p>
+    <div class="options" hidden>
+      <label>
+        Collection
+        <select id="collection">
+          <option value="0">Farm pickup · Saturday 9–11 a.m.</option>
+          <option value="250">Midwest delivery · 2–3 business days</option>
+        </select>
+      </label>
+      <label>
+        Payment
+        <select id="method">
+          <option value="0">FarmKit Card · 0% fee</option>
+          <option value="29">Other card · 2.9% fee</option>
+        </select>
+      </label>
+      <div class="line-item">
+        Delivery <b id="shipping"></b>
+      </div>
+      <div class="line-item">
+        Card fee <b id="surcharge"></b>
+      </div>
+      <small>Example before tax. Card fee on merchandise only.</small>
+    </div>
+  </div>
+  <div class="basket-bottom">
+    <div aria-live="polite">
+      <small>Subtotal</small>
+      <b>$0.00</b>
+    </div>
+    <button class="review">
+      Review basket <i class="fa-solid fa-arrow-right"></i>
+    </button>
+  </div>
+</div>
+<script>
+  import { settleValue } from "../motion";
+  document.addEventListener("astro:page-load", () => {
+    const shop = document.querySelector<HTMLElement>(".market-window");
+    if (!shop) return;
+    const rows = Array.from(shop.querySelectorAll<HTMLElement>(".stock-row"));
+    const items = shop.querySelectorAll<HTMLElement>(".basket-list .line-item");
+    const counts = rows.map(() => 0);
+    const toggle = shop.querySelector<HTMLButtonElement>(".basket-button")!;
+    const shelf = shop.querySelector<HTMLElement>("#shelf")!;
+    const basket = shop.querySelector<HTMLElement>("#basket")!;
+    const review = shop.querySelector<HTMLButtonElement>(".review")!;
+    const currency = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+    });
+    const money = (n: number) => currency.format(n / 100);
+    function update() {
+      let subtotal = 0;
+      let quantity = 0;
+      counts.forEach((qty, i) => {
+        const line = qty * Number(rows[i].dataset.cents);
+        subtotal += line;
+        quantity += qty;
+        items[i].hidden = !qty;
+        items[i].querySelector("b")!.textContent =
+          qty + " × " + money(Number(rows[i].dataset.cents));
+        const buttons = rows[i].querySelectorAll("button");
+        buttons[0].disabled = !qty;
+        buttons[1].disabled = qty === 20;
+        rows[i].querySelector(".stepper span")!.textContent = String(qty);
+      });
+      const shipping =
+        quantity *
+        Number(shop!.querySelector<HTMLSelectElement>("#collection")!.value);
+      const fee = Math.round(
+        (subtotal *
+          Number(shop!.querySelector<HTMLSelectElement>("#method")!.value)) /
+          1000,
+      );
+      shop!.querySelector("[data-count]")!.textContent = String(quantity);
+      shop!.querySelector<HTMLElement>(".no-items")!.hidden = quantity > 0;
+      shop!.querySelector<HTMLElement>(".options")!.hidden = !quantity;
+      settleValue(shop!.querySelector("#shipping")!, money(shipping));
+      settleValue(shop!.querySelector("#surcharge")!, money(fee));
+      shop!.querySelector(".basket-bottom small")!.textContent = basket.hidden
+        ? "Subtotal"
+        : "Estimated total";
+      settleValue(
+        shop!.querySelector(".basket-bottom b")!,
+        money(subtotal + (basket.hidden ? 0 : shipping + fee)),
+      );
+    }
+    function switchView() {
+      shelf.hidden = !shelf.hidden;
+      basket.hidden = !shelf.hidden;
+      toggle.setAttribute("aria-expanded", String(shelf.hidden));
+      review.firstChild!.textContent = basket.hidden
+        ? "Review basket "
+        : "Edit basket ";
+      update();
+    }
+    toggle.addEventListener("click", switchView);
+    review.addEventListener("click", switchView);
+    rows.forEach((row, i) =>
+      row.querySelectorAll("button").forEach((btn, j) =>
+        btn.addEventListener("click", () => {
+          counts[i] += j ? 1 : -1;
+          update();
+          if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+            toggle.animate(
+              [
+                { transform: "scale(1)" },
+                { transform: "scale(1.06)" },
+                { transform: "scale(1)" },
+              ],
+              { duration: 250 },
+            );
+        }),
+      ),
+    );
+    shop.addEventListener("change", update);
+    update();
+  });
+</script>

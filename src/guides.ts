@@ -218,8 +218,8 @@ export const guides: Record<Slug, Guide> = {
     intro:
       "Dairy from FarmKit farms, processed in Wisconsin and Michigan and sold at Target stores across the Midwest.",
     heading: "A regional route to the dairy case.",
-    photo: "milk",
-    alt: "Milk being poured from a pitcher into a glass",
+    photo: "solar",
+    alt: "Solar array collecting sunlight",
     steps: [
       [
         "It starts on FarmKit farms",

@@ -1,0 +1,109 @@
+---
+const budgets = [
+  {
+    name: "Walk-in cooler",
+    expenses: [
+      ["Cooler and controls", 48000],
+      ["Slab and site work", 15500],
+      ["Electrical and installation", 11500],
+    ],
+    cash: 15000,
+    grant: 10000,
+    notes:
+      "Price the electrical service before you sign the equipment quote. Keep monthly electricity and maintenance costs in your operating plan.",
+  },
+  {
+    name: "Greenhouse",
+    expenses: [
+      ["Frame and glazing", 33000],
+      ["Site preparation", 7500],
+      ["Heating and irrigation", 14500],
+    ],
+    cash: 12500,
+    grant: 5000,
+    notes:
+      "Confirm the earliest planting date and how many extra weeks you can sell. Check whether winter heating leaves enough margin on the added crop.",
+  },
+  {
+    name: "Packing shed",
+    expenses: [
+      ["Enclosure", 68000],
+      ["Water and drainage", 18000],
+      ["Packing line", 24000],
+    ],
+    cash: 35000,
+    grant: 0,
+    notes:
+      "Measure your busiest packing day. Plan how orders will move from the wash station to storage and where a collection vehicle can turn around.",
+  },
+];
+const money = (n: number) => "$" + n.toLocaleString("en-US");
+---
+
+<section class="wrap budget">
+  <div>
+    <h2>Three projects, three budgets</h2>
+    <p>
+      Choose an example to see the quotes behind it. Take the total into the
+      funding calculator, then replace our estimates with your own.
+    </p>
+    <div class="project-switch">
+      {budgets.map((p, i) => (
+        <button aria-pressed={i === 0}>{p.name}</button>
+      ))}
+    </div>
+  </div>
+  <div aria-live="polite">
+    {budgets.map(({ name, expenses, cash, grant, notes }, i) => {
+      const total = expenses.reduce((n, e) => n + Number(e[1]), 0);
+      return (
+        <section class="quote" hidden={i !== 0}>
+          <div class="record-head">
+            <span>{name}</span>
+            <small>Sample estimate</small>
+          </div>
+          <div class="quote-body">
+            {expenses.map(([title, cost]) => (
+              <div class="line-item">
+                {title}
+                <b>{money(Number(cost))}</b>
+              </div>
+            ))}
+            <div class="line-item total">
+              Project cost <b>{money(total)}</b>
+            </div>
+            <p>{notes}</p>
+            <a
+              href="#planner"
+              class="text-link"
+              data-costs={JSON.stringify([total, cash, grant])}
+            >
+              Use this budget <i class="fa-solid fa-arrow-down"></i>
+            </a>
+          </div>
+        </section>
+      );
+    })}
+  </div>
+</section>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const btns = document.querySelectorAll(".project-switch button");
+    const plans = document.querySelectorAll<HTMLElement>(".quote");
+    btns.forEach((btn, i) =>
+      btn.addEventListener("click", () => {
+        btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+        plans.forEach((plan, j) => (plan.hidden = j !== i));
+      }),
+    );
+    document.querySelectorAll<HTMLElement>("[data-costs]").forEach((link) =>
+      link.addEventListener("click", () => {
+        const costs = JSON.parse(link.dataset.costs!);
+        const fields =
+          document.querySelectorAll<HTMLInputElement>(".planner input");
+        fields.forEach((field, i) => (field.valueAsNumber = costs[i]));
+        fields[0]?.dispatchEvent(new Event("input", { bubbles: true }));
+      }),
+    );
+  });
+</script>

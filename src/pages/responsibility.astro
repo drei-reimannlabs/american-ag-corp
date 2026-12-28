@@ -1,0 +1,95 @@
+---
+import Photo from "../components/Photo.astro";
+import Site from "../layouts/Site.astro";
+---
+
+<Site
+  title="Energy & operations | American Agriculture Corporation"
+  description="The scope of AAC’s solar-powered distribution, electric delivery fleet and dairy plants in Wisconsin and Michigan."
+>
+  <main class="body-page" id="top">
+    <section class="wrap">
+      <h1 class="page-title">Energy & operations</h1>
+      <p class="intro-text">
+        Our 2026 operating profile covers the vehicles we run, the buildings we
+        power and the milk we process. Here’s where each commitment starts and
+        ends.
+      </p>
+      <Photo
+        class="spread"
+        variant="scene"
+        src="/solar.jpg"
+        alt="A ground-mounted solar array under an afternoon sky"
+        loading="eager"
+      />
+    </section>
+    <section class="wrap split pad">
+      <div>
+        <h2>The Midwest network</h2>
+        <p>
+          AAC owns and operates every vehicle, hub and distribution center in
+          FarmKit Distribution. A farmer sets the pickup schedule and supplies
+          the packed order. Our transport responsibility begins at collection.
+        </p>
+        <a class="text-link" href="/businesses/farmkit-distribution/">
+          How a delivery works <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+      <div>
+        {[
+          ["35", "Regional hubs consolidate orders for longer routes."],
+          [
+            "350+",
+            "Solar-powered distribution centers handle local routes and vehicle charging.",
+          ],
+          [
+            "100%",
+            "Of our distribution fleet runs on electricity. We manufacture vehicles in partnership with Scout Motors.",
+          ],
+        ].map(([n, t]) => (
+          <div class="fact">
+            <strong>{n}</strong>
+            <p>{t}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+    <div class="wash">
+      <div class="wrap pad split stewardship">
+        <Photo
+          src="/warehouse.jpg"
+          alt="Storage racks and marked lanes in a distribution building"
+        />
+        <div>
+          <h2>Beyond the loading dock</h2>
+          <p>
+            All distribution center parking lots have solar canopies. The same
+            site powers the sorting floor and charges vehicles between routes.
+          </p>
+          <a href="/newsroom/solar-at-work/" class="text-link">
+            Inside the charging schedule <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="wrap split pad stewardship">
+      <div>
+        <h2>Processing in two states</h2>
+        <p>
+          We process all BestWest dairy at our solar-powered plants in Wisconsin
+          and Michigan. The plants receive milk from FarmKit farms and prepare
+          finished products for Target stores in the Midwest.
+        </p>
+        <p>
+          Facility power and vehicle fuel are only part of the picture. These
+          figures don’t cover energy use at independent farms, retail stores or
+          customers’ homes.
+        </p>
+        <a class="text-link" href="/businesses/bestwest/">
+          Visit BestWest <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+      <Photo src="/heifer.jpg" alt="A dairy cow grazing in pasture" />
+    </div>
+  </main>
+</Site>

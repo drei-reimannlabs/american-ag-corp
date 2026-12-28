@@ -1,69 +1,57 @@
 ---
 import Photo from "../components/Photo.astro";
 import Site from "../layouts/Site.astro";
+import { articles, newsDate } from "../data/news";
 import { businesses } from "../businesses";
-const benefits = [
-  ["Pay", "We offer competitive pay and cap compensation for administrators."],
-  [
-    "Paid family leave",
-    "Each parent can take up to one year of paid leave for the birth of a child, once every 24 months.",
-  ],
-  [
-    "Health coverage",
-    "Our health insurance deductible is $500 for individuals and $1,000 for families. We match up to $5,000 in HSA contributions each year.",
-  ],
-  ["Retirement", "We match Roth and 401(k) contributions two to one."],
-];
-import BankCard from "../components/BankCard.astro";
+import { guides } from "../guides";
 const stories = [
   [
-    "barn",
-    "American farms.",
-    "Closer than ever.",
-    "Shop directly from growers across all 50 states, from the first spring greens to the last apples of fall.",
-    "Explore FarmKit",
+    "fields",
+    "FarmKit Market",
+    "A farmers market",
+    "that never closes.",
+    "From our home in Wisconsin, we help farms in all 50 states sell directly to the people they feed.",
+    "Explore the market",
     "/businesses/farmkit-market/",
   ],
   [
-    "pasture",
-    "A Midwest dairy",
-    "close to home.",
-    "Meet BestWest, made with milk from FarmKit farms and processed with solar power in Wisconsin and Michigan.",
-    "Meet BestWest",
-    "/businesses/bestwest/",
+    "harvest",
+    "FarmKit Distribution",
+    "Picked on Monday.",
+    "Home by Thursday.",
+    "Midwest growers choose when we collect their orders. Our electric fleet takes it from there.",
+    "Follow a delivery",
+    "/businesses/farmkit-distribution/",
   ],
-  [
-    "greenhouse",
-    "More room",
-    "to grow.",
-    "From a second greenhouse to a larger packing shed, plan your next investment with FarmKit Growth.",
-    "Plan an expansion",
-    "/businesses/farmkit-growth/",
-  ],
-];
-const tiles = [
-  ["market", "Shop the harvest", "Buy directly from farms nationwide."],
-  ["rows", "From field to door", "Midwest delivery in 2–3 business days."],
-  ["wheat", "Fund a season", "Farm credit lines from 1.99%."],
-  ["", "Keep the 2.9%", "Zero FarmKit transaction fees with debit or credit."],
-  ["seedlings", "Grow your farm", "Plan an expansion with grants and loans."],
   [
     "cattle",
-    "Meet BestWest",
-    "Dairy from FarmKit farms at Midwest Target stores.",
+    "BestWest Dairy",
+    "Midwest milk,",
+    "from farm to fridge.",
+    "FarmKit farms supply the milk. Our solar-powered plants in Wisconsin and Michigan turn it into BestWest dairy.",
+    "Discover BestWest",
+    "/businesses/bestwest/",
   ],
 ];
+const descriptions = [
+  "Sell directly to customers or shop by farm.",
+  "Schedule collections and deliver across the Midwest.",
+  "Bridge the gap between planting and the first sale.",
+  "Skip the 2.9% fee on FarmKit purchases.",
+  "Price an expansion and compare funding options.",
+  "Find dairy from FarmKit farms at Target.",
+];
+const lead = articles[0];
 ---
 
 <Site
-  title="American Agriculture Corporation | FarmKit"
-  description="Meet the people behind FarmKit Market, a nationwide farmers market with Midwest delivery, farm financing and roots in Wausau, Wisconsin."
+  title="American Agriculture Corporation"
+  description="Based in Wausau since 2014. Explore FarmKit Market, delivery across the Midwest, funding for farmers and BestWest dairy."
 >
-  <main>
+  <main id="top">
     <section
       class="hero"
-      id="top"
-      aria-label="Featured stories"
+      aria-label="Featured businesses"
       aria-roledescription="carousel"
     >
       {stories.map(([image], i) => (
@@ -77,157 +65,131 @@ const tiles = [
         />
       ))}
       <div class="wrap stage" aria-live="polite">
-        {stories.map(([, first, last, copy, action, url], i) => (
+        {stories.map(([, , first, last, copy, action, url], i) => (
           <div class="slide" hidden={i !== 0}>
             <h1>
               {first}
               <br />
-              <em>{last}</em>
+              {last}
             </h1>
             <p>{copy}</p>
-            <div class="actions">
-              <a class="btn gold" href={url}>
-                {action}
-                <i class="fa-solid fa-arrow-right"></i>
-              </a>
-              <a href="#company">
-                Our story <i class="fa-solid fa-arrow-down"></i>
-              </a>
-            </div>
+            <a class="btn gold" href={url}>
+              {action}
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
           </div>
         ))}
       </div>
       <div class="wrap rail">
-        <div class="controls">
-          <button class="circle" aria-label="Previous photo">
-            <i class="fa-solid fa-arrow-left"></i>
-          </button>
-          <button class="circle" aria-label="Next photo">
-            <i class="fa-solid fa-arrow-right"></i>
-          </button>
-          <span>01</span>
-          <progress max="3" value="1" aria-label="Current story"></progress>03
-        </div>
-        <div class="thumbs">
-          {stories.map(([image, first, last], i) => (
-            <button aria-label={first + " " + last} aria-pressed={i === 0}>
-              <Photo variant="thumb" src={"/" + image + ".jpg"} alt="" />
+        <div class="chapters">
+          {stories.map(([, label], i) => (
+            <button aria-pressed={i === 0}>
+              <span aria-hidden="true" data-name={label}>
+                0{i + 1}
+              </span>
+              {label}
             </button>
           ))}
         </div>
+        <div class="controls">
+          <button class="circle" aria-label="Previous story">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <button class="circle" aria-label="Next story">
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
       </div>
     </section>
-    <div class="stats wrap">
-      {[
-        ["store", "150,000+", "Active sellers"],
-        ["basket-shopping", "35 million", "Daily customers"],
-        ["users", "120 million", "Monthly active accounts"],
-        ["location-dot", "50 states", "Market coverage"],
-      ].map(([icon, n, caption]) => (
+    <aside class="wrap bulletin">
+      <a class="news-lead" href={"/newsroom/" + lead.slug + "/"}>
+        <Photo variant="thumb" src={"/" + lead.image + ".jpg"} alt="" />
         <div>
-          <i class={"fa-solid fa-" + icon}></i>
-          <span>
-            <strong>{n}</strong>
-            {caption}
-          </span>
-        </div>
-      ))}
-    </div>
-    <section class="wrap pad" id="work">
-      <div class="intro">
-        <h2>
-          Beyond the <em>farm stand.</em>
-        </h2>
-        <p>
-          Six businesses built around the people who grow our food and the
-          families who buy it.
-        </p>
-      </div>
-      <div id="farm-kit">
-        {businesses.map(({ name, slug }, i) => (
-          <a class="learn tile" href={"/businesses/" + slug + "/"}>
-            {tiles[i][0] ? (
-              <Photo src={"/" + tiles[i][0] + ".jpg"} loading="lazy" alt="" />
-            ) : (
-              <div class="teaser">
-                <BankCard mini />
-              </div>
-            )}
-            <div class="tiletext">
-              <small>{name}</small>
-              <h3>{tiles[i][1]}</h3>
-              <p>{tiles[i][2]}</p>
-            </div>
-            <span class="circle">
-              <i class="fa-solid fa-arrow-right"></i>
-            </span>
-          </a>
-        ))}
-      </div>
-    </section>
-    <section id="company" class="dark pad">
-      <div class="wrap split">
-        <div id="history">
-          <h2>
-            It started in <em>Wausau.</em>
-          </h2>
-          <p>
-            In 2014, 17-year-old Ethan Reimann built Farm Kit at Reimann Labs
-            LLC. His idea was simple. Even when the Saturday market closed,
-            neighbors should still be able to find a farm and order food for
-            pickup.
-          </p>
-          <p>
-            Online payments followed. By 19, Ethan was making a living from the
-            project, and in 2016 it became Farm Kit Corporation. The market
-            spread from central Wisconsin across the state and into the Midwest.
-          </p>
-          <p>
-            In 2026, twelve years on, FarmKit Market serves the whole country.
-            American Agriculture Corporation still calls Wausau home.
-          </p>
-        </div>
-        <div>
-          <Photo
-            loading="lazy"
-            src="/stand.jpg"
-            alt="Produce and flowers at a neighborhood farm stand"
-          />
-          <h3>102 Fulton St, Wausau, WI</h3>
-          <p>
-            Our 14-story headquarters was built for AAC in red brick and
-            limestone, with parking underground.
-          </p>
-        </div>
-      </div>
-    </section>
-    <section class="wrap pad split" id="ownership">
-      <div>
-        <h2>
-          Employees own <em>90%</em> of AAC.
-        </h2>
-        <p>
-          We’re a privately held Wisconsin corporation. After one year with us,
-          employees share in ownership benefits. Ethan Reimann holds the
-          remaining 10% of the company and all voting shares.
-        </p>
-      </div>
-      <div id="people">
-        <h3>Life at AAC</h3>
-        {benefits.map(([name, description]) => (
-          <div class="benefit">
-            <h3>{name}</h3>
-            <p>{description}</p>
+          <div class="meta">
+            Latest news <time datetime={lead.date}>{newsDate(lead.date)}</time>
           </div>
+          <h2>{lead.title}</h2>
+        </div>
+      </a>
+      <a class="text-link" href="/newsroom/">
+        All news <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </aside>
+    <section class="wrap pad roster" id="work">
+      <div>
+        <h2>Our businesses</h2>
+        <div id="farm-kit">
+          {businesses.map(({ name, slug }, index) => (
+            <a class="learn" href={"/businesses/" + slug + "/"}>
+              <span>
+                <h3>{name}</h3>
+                {descriptions[index]}
+              </span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          ))}
+        </div>
+      </div>
+      <div class="preview-image">
+        {businesses.map(({ slug }, index) => (
+          <Photo
+            class:list={{ selected: index === 0 }}
+            src={"/" + (index === 0 ? "tomatoes" : guides[slug].hero) + ".jpg"}
+            loading="lazy"
+            alt=""
+          />
         ))}
       </div>
+    </section>
+    <section class="dark roots" id="company">
+      <Photo
+        src="/grower.jpg"
+        loading="lazy"
+        alt="A grower working along a row of young plants"
+      />
+      <div id="history">
+        <h2>After market hours in Wausau</h2>
+        <p>
+          When you work on market day, buying from the farm down the road can be
+          surprisingly hard. At 17, Ethan Reimann built a way for his Wausau
+          neighbors to place orders after hours and pick them up at the farm.
+        </p>
+        <p>
+          Twelve years later, 150,000+ sellers reach 35 million daily shoppers
+          through FarmKit Market.
+        </p>
+        <a href="/company/" class="text-link">
+          Read our story <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+    </section>
+    <section class="wrap owner pad" id="ownership">
+      <div>
+        <h2>Employees own 90% of AAC.</h2>
+        <p>
+          After a year on the team, you share in the company you’re building.
+          That goes for the person driving an electric delivery route and the
+          one writing the software behind it.
+        </p>
+        <div class="actions" id="people">
+          <a class="btn" href="/careers/">
+            Find a role <i class="fa-solid fa-arrow-right"></i>
+          </a>
+          <a href="/company/#ownership">How ownership works</a>
+        </div>
+      </div>
+      <Photo
+        src="/team.jpg"
+        alt="Colleagues discussing a project around a worktable"
+      />
     </section>
   </main>
   <script>
     document.addEventListener("astro:page-load", () => {
       const slides = document.querySelectorAll<HTMLElement>(".slide");
       if (!slides.length) return;
-      const thumbs = document.querySelectorAll(".thumbs button");
+      const buttons =
+        document.querySelectorAll<HTMLButtonElement>(".chapters button");
       const scenes = document.querySelectorAll(".scene");
       let active = 0;
       function show(index: number) {
@@ -235,30 +197,49 @@ const tiles = [
         slides.forEach((slide, i) => {
           slide.hidden = i !== active;
           scenes[i].classList.toggle("active", i === active);
-          thumbs[i].setAttribute("aria-pressed", String(i === active));
+          buttons[i].setAttribute("aria-pressed", String(i === active));
         });
-        document.querySelector(".controls span")!.textContent =
-          "0" + (active + 1);
-        document.querySelector("progress")!.value = active + 1;
       }
-      thumbs.forEach((b, i) => b.addEventListener("click", () => show(i)));
+      buttons.forEach((b, i) => {
+        b.addEventListener("click", () => show(i));
+        b.addEventListener("keydown", (e) => {
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+          e.preventDefault();
+          show(i + (e.key === "ArrowRight" ? 1 : -1));
+          buttons[active].focus();
+        });
+      });
       document
         .querySelectorAll(".controls button")
         .forEach((b, i) =>
           b.addEventListener("click", () => show(active + (i ? 1 : -1))),
         );
-      const hero = document.querySelector(".hero")!;
-      let start = 0;
+      const hero = document.querySelector<HTMLElement>(".hero")!;
+      let start: Touch | undefined;
       hero.addEventListener(
         "touchstart",
         (e) => {
-          start = (e as TouchEvent).touches[0].clientX;
+          start = e.touches[0];
         },
         { passive: true },
       );
       hero.addEventListener("touchend", (e) => {
-        const dx = (e as TouchEvent).changedTouches[0].clientX - start;
-        if (Math.abs(dx) > 80) show(active - Math.sign(dx));
+        if (!start) return;
+        const dx = e.changedTouches[0].clientX - start.clientX;
+        if (
+          Math.abs(dx) >
+          Math.max(70, Math.abs(e.changedTouches[0].clientY - start.clientY))
+        )
+          show(active - Math.sign(dx));
+      });
+      const previews = document.querySelectorAll(".preview-image img");
+      document.querySelectorAll(".learn").forEach((a, i) => {
+        const activate = () =>
+          previews.forEach((pic, j) =>
+            pic.classList.toggle("selected", i === j),
+          );
+        a.addEventListener("pointerenter", activate);
+        a.addEventListener("focus", activate);
       });
     });
   </script>

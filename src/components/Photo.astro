@@ -1,7 +1,10 @@
 ---
 import { Image } from "astro:assets";
 import type { HTMLAttributes } from "astro/types";
-interface Props extends Omit<HTMLAttributes<"img">, "src"> {
+interface Props extends Pick<
+  HTMLAttributes<"img">,
+  "class" | "class:list" | "loading" | "fetchpriority"
+> {
   src: string;
   alt: string;
   variant?: "scene" | "thumb" | "small" | "standard";
@@ -22,6 +25,7 @@ const config = {
 <Image
   src={image}
   alt={alt}
+  width={Math.min(image.width, Math.max(...config[variant].widths))}
   {...config[variant]}
   {...attrs}
   format="webp"

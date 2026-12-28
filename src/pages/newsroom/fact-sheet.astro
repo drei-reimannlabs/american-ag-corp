@@ -1,0 +1,183 @@
+---
+import Site from "../../layouts/Site.astro";
+import Photo from "../../components/Photo.astro";
+import { issue, address, numbers, facts } from "../../data/facts";
+---
+
+<Site
+  title="Company fact sheet | AAC Newsroom"
+  description="Print or download a summary of AAC’s history, ownership, operating figures and six businesses."
+>
+  <main class="wrap doc sheet" id="top">
+    <div class="actions">
+      <a class="back" href="/newsroom/#press">
+        <i class="fa-solid fa-arrow-left"></i> Press resources
+      </a>
+      <button data-print>
+        <i class="fa-solid fa-print"></i> Print or save PDF
+      </button>
+      <a href="/aac-fact-sheet.txt" download>
+        <i class="fa-solid fa-download"></i> Download text
+      </a>
+    </div>
+    <div class="imprint">
+      <span>
+        <i class="fa-solid fa-wheat-awn"></i> American Agriculture Corporation
+      </span>
+      <time datetime="2026-12">{issue}</time>
+    </div>
+    <h1>Company fact sheet</h1>
+    <Photo src="/rows.jpg" variant="scene" alt="" loading="eager" />
+    <div class="stats">
+      {numbers.map(([n, label]) => (
+        <div>
+          <strong>{n}</strong>
+          {label} on FarmKit Market
+        </div>
+      ))}
+    </div>
+    <div class="profiles">
+      {facts.map(([title, copy]) => (
+        <section>
+          <h2>{title}</h2>
+          <p>{copy}</p>
+        </section>
+      ))}
+    </div>
+    <address>Headquarters &nbsp; · &nbsp; {address}</address>
+  </main>
+</Site>
+<style>
+  .sheet {
+    max-width: 1200px;
+  }
+  .actions {
+    padding-bottom: 48px;
+    font-size: 15px;
+  }
+  .actions a:first-child {
+    margin-right: auto;
+  }
+  .actions :is(a, button):hover {
+    color: var(--rust);
+  }
+  .actions i {
+    margin-right: 6px;
+  }
+  .imprint,
+  .stats {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 28px;
+    border-block: 1px solid var(--green);
+    padding-block: 20px;
+    font-weight: 650;
+  }
+  .imprint span {
+    font: clamp(21px, 2vw, 30px) var(--serif);
+    letter-spacing: -0.025em;
+  }
+  .imprint i {
+    color: var(--rust);
+    margin-right: 4px;
+  }
+  .imprint time {
+    white-space: nowrap;
+  }
+  .sheet h1 {
+    margin: 36px 0;
+  }
+  .sheet :global(img) {
+    display: block;
+    width: 100%;
+    height: clamp(154px, 18vw, 268px);
+    object-fit: cover;
+  }
+  .stats strong {
+    display: block;
+    font-size: clamp(32px, 4vw, 64px);
+    color: var(--rust);
+    margin-bottom: 8px;
+  }
+  .stats {
+    padding-block: 32px;
+    align-items: start;
+    border-top: 0;
+  }
+  .profiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 42px 7%;
+    margin-block: 56px;
+  }
+  .profiles h2 {
+    font-size: clamp(28px, 2.8vw, 44px);
+  }
+  address {
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+  }
+  @media screen and (max-width: 700px) {
+    .imprint,
+    .stats {
+      flex-direction: column;
+      gap: 16px;
+    }
+    .profiles {
+      grid-template-columns: 1fr;
+    }
+    .actions {
+      gap: 16px;
+    }
+  }
+  @media print {
+    .sheet {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    .actions {
+      display: none;
+    }
+    .imprint {
+      padding-block: 8pt;
+      font-size: 10pt;
+    }
+    .imprint span {
+      font-size: 15pt;
+    }
+    .sheet h1 {
+      font-size: 34pt;
+      margin: 12pt 0;
+    }
+    .sheet :global(img) {
+      height: 110pt;
+    }
+    .stats {
+      font-size: 9pt;
+      padding: 12pt 0;
+      gap: 16pt;
+    }
+    .stats strong {
+      font-size: 21pt;
+      margin-bottom: 3pt;
+    }
+    .profiles {
+      gap: 14pt 24pt;
+      margin: 16pt 0;
+    }
+    .profiles h2 {
+      font-size: 15pt;
+    }
+    .profiles p,
+    address {
+      font-size: 10.5pt;
+      line-height: 1.4;
+      margin-top: 5pt;
+    }
+    address {
+      padding-top: 8pt;
+    }
+  }
+</style>

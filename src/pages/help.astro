@@ -1,0 +1,68 @@
+---
+import Site from "../layouts/Site.astro";
+import DirectoryFilter from "../components/DirectoryFilter.astro";
+import { businesses } from "../businesses";
+import { guides } from "../guides";
+const questions: { q: string; a: string; name: string; href: string }[] =
+  businesses.flatMap((b) =>
+    guides[b.slug].questions.map(([q, a]) => ({
+      q,
+      a,
+      name: b.name,
+      href: "/businesses/" + b.slug + "/",
+    })),
+  );
+questions.push(
+  {
+    q: "How do I find a job I saved?",
+    a: "On the careers page, select Saved roles only. Your list stays in this browser until you remove a role or clear site storage.",
+    name: "Careers",
+    href: "/careers/#openings",
+  },
+  {
+    q: "Where do I go for an interview?",
+    a: "Check your invitation first. We interview candidates at the Wausau office, regional distribution centers and dairy plants.",
+    name: "Company",
+    href: "/visit/",
+  },
+  {
+    q: "Can I buy shares in AAC?",
+    a: "No shares are publicly traded. Employees collectively hold 90% of the company. Ethan Reimann retains the remaining 10% and all votes.",
+    name: "Company",
+    href: "/company/#ownership",
+  },
+);
+---
+
+<Site
+  title="Help center | AAC"
+  description="Search questions about shopping, farm pickup, distribution, FarmKit financing and careers."
+>
+  <main class="wrap body-page help pad" id="top">
+    <h1 class="page-title">Help center</h1>
+    <p class="intro-text">
+      Look up pickup windows, fees, eligibility and more. For an existing
+      purchase, have the farm name and your confirmation handy.
+    </p>
+    <DirectoryFilter
+      noun="question"
+      placeholder="Try delivery, interest or ownership"
+      label="Topic"
+      options={[...new Set(questions.map((q) => q.name))]}
+    >
+      {questions.map(({ q, a, name, href }) => (
+        <details data-row data-group={name}>
+          <summary>
+            {q}
+            <i class="fa-solid fa-plus"></i>
+          </summary>
+          <p>{a}</p>
+          <a href={href} class="text-link">
+            {name}
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </details>
+      ))}
+    </DirectoryFilter>
+  </main>
+</Site>

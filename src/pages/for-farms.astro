@@ -1,0 +1,141 @@
+---
+import Site from "../layouts/Site.astro";
+import Photo from "../components/Photo.astro";
+import FarmListing from "../components/FarmListing.astro";
+const paths = [
+  [
+    "Sell a harvest",
+    "FarmKit Market",
+    "Decide how much you can pack, list a unit price and choose pickup windows around fieldwork. See what the buyer sees before listing your first product.",
+    "farmkit-market",
+  ],
+  [
+    "Arrange delivery",
+    "FarmKit Distribution",
+    "Midwest farms can sign up for on-site testing and packaging hardware. You set the collection schedule. We handle the route and charge $2.50 per product.",
+    "farmkit-distribution",
+  ],
+  [
+    "Pay for supplies",
+    "FarmKit Card",
+    "Compare the cost of a season of purchases with standard card fees and the FarmKit debit or credit option.",
+    "farmkit-card",
+  ],
+  [
+    "Cover expenses",
+    "FarmKit Capital",
+    "If you’re already selling on FarmKit, compare the cost of borrowing until your next harvest with the cost of a delayed sale.",
+    "farmkit-capital",
+  ],
+  [
+    "Expand the farm",
+    "FarmKit Growth",
+    "Start with the bottleneck, build a project budget and see how much you’d need to borrow with and without a grant.",
+    "farmkit-growth",
+  ],
+  [
+    "Supply milk",
+    "BestWest",
+    "See where FarmKit dairy enters our Wisconsin and Michigan plants and how finished goods reach Midwest Target stores.",
+    "bestwest",
+  ],
+];
+---
+
+<Site
+  title="For farmers | American Agriculture Corporation"
+  description="Choose a selling, distribution, payment or financing service and prepare a farm listing."
+>
+  <main class="body-page farmers" id="top">
+    <div class="wrap">
+      <h1 class="page-title">For farmers</h1>
+      <p class="intro-text">
+        A farm selling its first dozen eggs needs different tools from one
+        pricing a new cooler. Start with the job in front of you.
+      </p>
+    </div>
+    <section class="wrap paths pad">
+      <div class="choices">
+        {paths.map(([action], i) => (
+          <button aria-pressed={i === 0}>
+            {action}
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        {paths.map(([, name, body, slug], i) => (
+          <div hidden={i !== 0} class="path">
+            <Photo
+              src={
+                "/" +
+                [
+                  "produce",
+                  "aisle",
+                  "payment-counter",
+                  "soil",
+                  "greenhouse",
+                  "milk",
+                ][i] +
+                ".jpg"
+              }
+              alt=""
+            />
+            <h2>{name}</h2>
+            <p>{body}</p>
+            <a class="text-link" href={"/businesses/" + slug + "/"}>
+              Explore {name}
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            {i === 0 && (
+              <a href="#listing" class="text-link">
+                Preview a listing <i class="fa-solid fa-arrow-down"></i>
+              </a>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+    <FarmListing />
+    <section class="listing-info">
+      <div class="wrap pad split">
+        <h2>Before you list</h2>
+        <div>
+          <h3>What’s ready this week?</h3>
+          <p>
+            Count your saleable units after setting aside anything you’ve
+            promised to existing customers. Write down the weight or quantity
+            that goes in one order.
+          </p>
+          <h3>When can a buyer collect it?</h3>
+          <p>
+            Choose a pickup point, allow time to pack and tell buyers where to
+            turn in. Add a note if they’ll need a cooler.
+          </p>
+          <h3>Starting in Wisconsin?</h3>
+          <p>
+            Check the current seller requirements and payment options on
+            FarmKit’s Wisconsin marketplace.
+          </p>
+          <a class="text-link" href="https://farmkit.us/">
+            Visit FarmKit <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    document.addEventListener("astro:page-load", () => {
+      const choices = document.querySelectorAll(".choices button");
+      const paths = document.querySelectorAll<HTMLElement>(".path");
+      choices.forEach((choice, i) =>
+        choice.addEventListener("click", () => {
+          choices.forEach((btn, j) =>
+            btn.setAttribute("aria-pressed", String(i === j)),
+          );
+          paths.forEach((path, j) => (path.hidden = i !== j));
+        }),
+      );
+    });
+  </script>
+</Site>

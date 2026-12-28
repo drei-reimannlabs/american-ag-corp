@@ -1,5 +1,5 @@
 ---
-import Photo from "./Photo.astro";
+import Market from "./Market.astro";
 import BankCard from "./BankCard.astro";
 import type { Slug } from "../guides";
 interface Props {
@@ -10,7 +10,8 @@ const { slug } = Astro.props;
 
 {slug === "farmkit-card" && (
   <div class="wallet" data-finish="Evergreen">
-    <button class="flip" aria-label="Turn card over" aria-pressed="false">
+    <button class="flip" aria-pressed="false">
+      <span class="sr-only">Turn card over</span>
       <BankCard />
     </button>
     <div class="finishes" role="group" aria-label="Card finish">
@@ -24,30 +25,7 @@ const { slug } = Astro.props;
     </div>
   </div>
 )}
-{slug === "farmkit-market" && (
-  <div class="shop paper">
-    <div class="shophead">
-      FarmKit <i class="fa-solid fa-basket-shopping"></i>
-    </div>
-    <div class="categories">
-      {[
-        ["market", "Produce"],
-        ["eggs", "Eggs"],
-        ["milk", "Dairy"],
-        ["greenhouse", "Flowers"],
-      ].map(([img, name]) => (
-        <a href={"https://farmkit.us/products?category=" + name.toLowerCase()}>
-          <Photo variant="small" alt="" src={"/" + img + ".jpg"} />
-          <span>
-            {name}
-            <i class="fa-solid fa-arrow-up-right-from-square"></i>
-          </span>
-        </a>
-      ))}
-    </div>
-    <small>Shop Wisconsin farms on farmkit.us</small>
-  </div>
-)}
+{slug === "farmkit-market" && <Market />}
 {slug === "farmkit-distribution" && (
   <div class="ticket paper">
     <div class="shophead">
@@ -79,15 +57,27 @@ const { slug } = Astro.props;
 )}
 {slug === "farmkit-capital" && (
   <div class="paper season">
-    <h3>What a month costs</h3>
-    <p>Interest on $8,000 at 1.99% a year</p>
+    <h3>Cost of borrowing</h3>
+    <label class="principal" for="borrowing">
+      Amount drawn <b>$8,000</b>
+    </label>
+    <input
+      id="borrowing"
+      type="range"
+      min="1000"
+      max="20000"
+      step="500"
+      value="8000"
+    />
+    <small>Interest at 1.99% a year</small>
     {[30, 60, 90, 120].map((d) => (
       <div class="duration">
         {d} days{" "}
         <meter
-          aria-label={d + " days interest relative to 120 days"}
-          max="120"
+          aria-label={d + " days interest"}
+          max="300"
           value={d}
+          data-days={d}
         ></meter>
         <b>${((8000 * 0.0199 * d) / 365).toFixed(2)}</b>
       </div>
@@ -117,19 +107,8 @@ const { slug } = Astro.props;
     <small aria-live="polite">0 of 5 ready · Session checklist</small>
   </div>
 )}
-{slug === "bestwest" && (
-  <figure class="dairy">
-    <Photo
-      variant="small"
-      alt="A glass of fresh milk being poured"
-      src="/milk.jpg"
-    />
-    <figcaption>
-      <i class="fa-solid fa-cow"></i>BestWest<small>Midwest dairy</small>
-    </figcaption>
-  </figure>
-)}
 <script>
+  import { settleValue } from "../motion";
   document.addEventListener("astro:page-load", () => {
     const wallet = document.querySelector<HTMLElement>(".wallet");
     if (wallet) {
@@ -152,6 +131,7 @@ const { slug } = Astro.props;
             b.setAttribute("aria-pressed", String(b === button)),
           );
           wallet.dataset.finish = button.getAttribute("aria-label")!;
+          wallet.querySelector(".edition")!.textContent = wallet.dataset.finish;
           wallet.querySelector(".finishes span")!.textContent =
             wallet.dataset.finish;
           flip.setAttribute("aria-pressed", "false");
@@ -170,13 +150,43 @@ const { slug } = Astro.props;
         }),
       );
     }
+    const principal = document.querySelector<HTMLInputElement>("#borrowing");
+    if (principal) {
+      const compare = () => {
+        const balance = principal.valueAsNumber;
+        settleValue(
+          document.querySelector(".principal b")!,
+          "$" + balance.toLocaleString("en-US"),
+        );
+        principal.setAttribute("aria-valuetext", balance + " dollars");
+        document
+          .querySelectorAll<HTMLMeterElement>(".duration meter")
+          .forEach((m) => {
+            const days = Number(m.dataset.days);
+            m.value = (days * balance) / 8000;
+            const cost = ((balance * 0.0199 * days) / 365).toFixed(2);
+            m.setAttribute("aria-label", days + " days: $" + cost);
+            settleValue(m.nextElementSibling!, "$" + cost);
+          });
+        const field = document.querySelector<HTMLInputElement>(
+          ".farmkit-capital .inputs input",
+        );
+        if (field) {
+          field.valueAsNumber = balance;
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      };
+      principal.addEventListener("input", compare);
+    }
     const select = document.querySelector<HTMLSelectElement>("#orderday");
     if (select) {
       const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
       const update = () => {
         const index = Math.min(select.selectedIndex, 4);
-        document.querySelector(".ticket strong")!.textContent =
-          days[(index + 2) % 5] + " – " + days[(index + 3) % 5];
+        settleValue(
+          document.querySelector(".ticket strong")!,
+          days[(index + 2) % 5] + " – " + days[(index + 3) % 5],
+        );
       };
       select.addEventListener("change", update);
       update();

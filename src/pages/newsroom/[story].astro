@@ -1,0 +1,88 @@
+---
+import Site from "../../layouts/Site.astro";
+import Photo from "../../components/Photo.astro";
+import { articles, newsDate } from "../../data/news";
+import { businesses } from "../../businesses";
+export function getStaticPaths() {
+  return articles.map((a, i) => ({
+    params: { story: a.slug },
+    props: { a, next: articles[(i + 1) % articles.length] },
+  }));
+}
+const { a, next } = Astro.props;
+const business = businesses.find((b) => b.slug === a.related);
+---
+
+<Site title={a.title + " | AAC Newsroom"} description={a.deck}>
+  <main id="top" class="wrap doc report">
+    <a class="back" href="/newsroom/">
+      <i class="fa-solid fa-arrow-left"></i> Newsroom
+    </a>
+    <article>
+      <div class="doc-head">
+        <div class="meta">
+          {a.topic} <time datetime={a.date}>{newsDate(a.date)}</time>
+        </div>
+        <h1>{a.title}</h1>
+        <p>{a.deck}</p>
+      </div>
+      <Photo
+        class="spread"
+        variant="scene"
+        loading="eager"
+        src={"/" + a.image + ".jpg"}
+        alt={a.alt}
+      />
+      <div class="doc-grid">
+        <aside>
+          <b>{a.by}</b>
+          <button class="inline-action" data-copy>
+            Copy article link
+          </button>
+          <button class="inline-action" data-print>
+            Print article
+          </button>
+        </aside>
+        <div class="prose">
+          {a.body.map(([heading, ...text]) => (
+            <section>
+              <h2>{heading}</h2>
+              {text.map((line) => (
+                <p>{line}</p>
+              ))}
+            </section>
+          ))}
+          <a
+            href={
+              business
+                ? "/businesses/" + a.related + "/"
+                : "/" + a.related + "/"
+            }
+            class="text-link"
+          >
+            {business?.name ??
+              (a.related === "company"
+                ? "Our history"
+                : a.related === "careers"
+                  ? "Careers at AAC"
+                  : "Energy & operations")}
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </article>
+    <a class="story-row" href={"/newsroom/" + next.slug + "/"}>
+      <Photo
+        src={"/" + next.image + ".jpg"}
+        variant="small"
+        alt=""
+        loading="lazy"
+      />
+      <div>
+        <small>Next story</small>
+        <h3>{next.title}</h3>
+      </div>
+      <i class="fa-solid fa-arrow-right"></i>
+    </a>
+  </main>
+</Site>

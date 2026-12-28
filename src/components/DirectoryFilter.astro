@@ -1,0 +1,107 @@
+---
+interface Props {
+  label: string;
+  options: string[];
+  locationOptions?: string[];
+  placeholder: string;
+  noun: string;
+}
+const { label, options, locationOptions, placeholder, noun } = Astro.props;
+const plural = noun === "story" ? "stories" : noun + "s";
+---
+
+<section class="finder" data-noun={noun} data-plural={plural}>
+  <div class="filterbar">
+    <label class="find-key">
+      <span>Search {plural}</span>
+      <input type="search" placeholder={placeholder} />
+    </label>
+    <label>
+      <span>{label}</span>
+      <select aria-label={label}>
+        <option value="">All {label.toLowerCase()}s</option>
+        {options.map((t) => (
+          <option>{t}</option>
+        ))}
+      </select>
+    </label>
+    {locationOptions && (
+      <label>
+        <span>Location</span>
+        <select aria-label="Location">
+          <option value="">All locations</option>
+          {locationOptions.map((t) => (
+            <option>{t}</option>
+          ))}
+        </select>
+      </label>
+    )}
+    <button type="button" class="clear">
+      Clear filters
+    </button>
+  </div>
+  <div class="filter-result">
+    <span aria-live="polite"></span>
+    {locationOptions && (
+      <label>
+        <input type="checkbox" /> Saved roles only
+      </label>
+    )}
+  </div>
+  <slot />
+  <p hidden class="empty">
+    No matches. Try another search or clear your filters.
+  </p>
+</section>
+<script>
+  import { savedRoles } from "../data/saved";
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>(".finder").forEach((root) => {
+      const query = root.querySelector<HTMLInputElement>("input[type=search]")!;
+      const [category, location] = root.querySelectorAll("select");
+      const onlySaved = root.querySelector<HTMLInputElement>("[type=checkbox]");
+      const rows = Array.from(root.querySelectorAll<HTMLElement>("[data-row]"));
+      const status = root.querySelector(".filter-result span")!;
+      function update(animate = false) {
+        const saved = savedRoles();
+        const words = query.value.trim().toLowerCase().split(/\s+/);
+        let count = 0;
+        for (const row of rows) {
+          const matches =
+            (!category.value || row.dataset.group === category.value) &&
+            (!location?.value || row.dataset.place === location.value) &&
+            (!onlySaved?.checked || saved.includes(row.dataset.id!)) &&
+            words.every((w) => row.textContent!.toLowerCase().includes(w));
+          const reveal = row.hidden && matches;
+          row.hidden = !matches;
+          if (matches) count++;
+          if (
+            reveal &&
+            animate &&
+            !matchMedia("(prefers-reduced-motion:reduce)").matches
+          )
+            row.animate(
+              [
+                { opacity: 0, transform: "translateY(6px)" },
+                { opacity: 1, transform: "none" },
+              ],
+              { duration: 230 },
+            );
+        }
+        status.textContent =
+          count + " " + (count === 1 ? root.dataset.noun : root.dataset.plural);
+        root.querySelector<HTMLElement>(".empty")!.hidden = count !== 0;
+      }
+      root.querySelector(".clear")!.addEventListener("click", () => {
+        query.value = "";
+        category.value = "";
+        if (location) location.value = "";
+        if (onlySaved) onlySaved.checked = false;
+        update(true);
+        query.focus();
+      });
+      root.addEventListener("input", () => update(true));
+      update();
+    });
+  });
+</script>

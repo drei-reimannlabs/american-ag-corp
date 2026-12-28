@@ -1,0 +1,103 @@
+---
+const stops = [
+  [
+    "Mon, Dec 7",
+    "2:20 PM",
+    "Rib River Farm",
+    "Marathon County, WI",
+    "Picked up",
+    "The grower tests, verifies and packs three products. The driver collects the order in the farm’s 2–4 p.m. window.",
+  ],
+  [
+    "Mon, Dec 7",
+    "5:15 PM",
+    "Wausau hub",
+    "Wausau, WI",
+    "Received at hub",
+    "Order FK-0712 joins the southbound load. The hub consolidates orders for Dane County.",
+  ],
+  [
+    "Tue, Dec 8",
+    "8:40 AM",
+    "Madison North",
+    "Madison, WI",
+    "Sorted for delivery",
+    "The local center sorts the order into the Wednesday route. The electric vehicle charges under a solar canopy.",
+  ],
+  [
+    "Wed, Dec 9",
+    "10:12 AM",
+    "Customer handoff",
+    "Madison, WI",
+    "Delivered",
+    "The driver completes the handoff in Madison. Three products at $2.50 each bring the delivery fee to $7.50.",
+  ],
+];
+---
+
+<section class="dispatch wrap">
+  <div>
+    <h2>A delivery from Wausau to Madison</h2>
+    <p>
+      Trace a sample order through the network, one scan at a time. All times
+      are Central.
+    </p>
+  </div>
+  <div class="dispatch-ui">
+    <div class="record-head">
+      <span>
+        <i class="fa-solid fa-truck-fast"></i> Route 51 South
+      </span>
+      <small>Order FK-0712 &nbsp; / &nbsp; Dec 2026</small>
+    </div>
+    <div class="route-body">
+      <div class="route-events">
+        {stops.map(([day, time, place], i) => (
+          <button aria-pressed={i === 0}>
+            <i class="fa-solid fa-circle"></i>
+            <span>
+              {place}
+              <small>
+                {day} · {time}
+              </small>
+            </span>
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        {stops.map(([, , , city, status, info], i) => (
+          <div class="scan" hidden={i !== 0}>
+            <small>Scan 0{i + 1} / 04</small>
+            <h3>{status}</h3>
+            <b>{city}</b>
+            <p>{info}</p>
+          </div>
+        ))}
+        <button class="next-scan">
+          Next scan <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const buttons = document.querySelectorAll(".route-events button");
+    const records = document.querySelectorAll<HTMLElement>(".scan");
+    const next = document.querySelector<HTMLButtonElement>(".next-scan");
+    if (!next) return;
+    let active = 0;
+    function show(index: number) {
+      active = index;
+      buttons.forEach((btn, i) => {
+        btn.setAttribute("aria-pressed", String(index === i));
+        btn.classList.toggle("past", i < index);
+        records[i].hidden = i !== index;
+      });
+      next!.firstChild!.textContent =
+        index === buttons.length - 1 ? "Replay route " : "Next scan ";
+    }
+    buttons.forEach((btn, i) => btn.addEventListener("click", () => show(i)));
+    next.addEventListener("click", () => show((active + 1) % buttons.length));
+  });
+</script>

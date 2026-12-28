@@ -1,0 +1,325 @@
+---
+import { groceries } from "../data/groceries";
+import Photo from "./Photo.astro";
+const [name, , pack, cents] = groceries[0];
+---
+
+<section id="listing" class="wash">
+  <div class="wrap pad split listing">
+    <div class="editor">
+      <h2>Preview a listing</h2>
+      <p>
+        Set aside a batch for pickup. Try a pack size and price to see what
+        customers would see and what you’d earn if the batch sells out.
+      </p>
+      <form>
+        <label class="wide">
+          Product
+          <select name="item">
+            {groceries.map(([title, , unit, amount], index) => (
+              <option value={index} data-pack={unit} data-cents={amount}>
+                {title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label class="wide">
+          Pack size
+          <input name="pack" value={pack} maxlength="48" required />
+        </label>
+        <label>
+          Price per pack ($)
+          <input
+            name="price"
+            value={(cents / 100).toFixed(2)}
+            type="number"
+            inputmode="decimal"
+            step="0.01"
+            min="0.01"
+            max="99999"
+            required
+          />
+        </label>
+        <label>
+          Packs available
+          <input
+            name="packs"
+            value="24"
+            type="number"
+            inputmode="numeric"
+            step="1"
+            min="1"
+            max="99999"
+            required
+          />
+        </label>
+        <label class="wide">
+          Pickup time
+          <input
+            name="pickup"
+            value="Saturday, 9–11 a.m."
+            maxlength="64"
+            required
+          />
+        </label>
+        <div class="wide">
+          <button type="reset">
+            <i class="fa-solid fa-arrow-rotate-left"></i> Reset example
+          </button>{" "}
+          <small>Edits stay on this page.</small>
+        </div>
+      </form>
+    </div>
+    <div class="listing-result">
+      <article class="listing-card">
+        <div class="crop">
+          {groceries.map(([, photo], i) => (
+            <Photo
+              src={"/" + photo + ".jpg"}
+              alt=""
+              loading="lazy"
+              class:list={{ shown: i === 0 }}
+            />
+          ))}
+        </div>
+        <div class="detail">
+          <span class="seller">
+            <i class="fa-solid fa-store"></i> Rib River Farm &nbsp; · &nbsp;
+            Marathon County, WI
+          </span>
+          <h3>{name}</h3>
+          <div class="price">
+            <b></b> / <span>{pack}</span>
+          </div>
+          <dl>
+            <div>
+              <dt>Stock</dt>
+              <dd></dd>
+            </div>
+            <div>
+              <dt>Farm pickup</dt>
+              <dd></dd>
+            </div>
+          </dl>
+        </div>
+      </article>
+      <div class="gross">
+        <div>
+          Gross sales if sold out<small>Before costs and taxes</small>
+        </div>
+        <output aria-live="polite"></output>
+      </div>
+      <div class="validation" role="status"></div>
+    </div>
+  </div>
+</section>
+<script>
+  import { settleValue } from "../motion";
+  document.addEventListener("astro:page-load", () => {
+    const root = document.querySelector<HTMLElement>(".listing");
+    if (!root) return;
+    const form = root.querySelector("form")!;
+    const item = form.querySelector("select")!;
+    const [pack, price, packs, pickup] = form.querySelectorAll("input");
+    const title = root.querySelector("h3")!;
+    const photos = root.querySelectorAll("img");
+    const amount = root.querySelector(".price b")!;
+    const unit = root.querySelector(".price span")!;
+    const [stock, windowText] = root.querySelectorAll("dd");
+    const total = root.querySelector("output")!;
+    const status = root.querySelector(".validation")!;
+    const currency = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+    });
+    function update() {
+      title.textContent = item.selectedOptions[0].text;
+      photos.forEach((img, i) =>
+        img.classList.toggle("shown", i === item.selectedIndex),
+      );
+      unit.textContent = pack.value.trim() || "Pack size needed";
+      windowText.textContent = pickup.value.trim() || "Time needed";
+      const qty = packs.valueAsNumber;
+      const cents = Math.round(price.valueAsNumber * 100);
+      stock.textContent = packs.validity.valid
+        ? qty + (qty === 1 ? " pack" : " packs")
+        : "—";
+      settleValue(
+        amount,
+        price.validity.valid ? currency.format(cents / 100) : "—",
+      );
+      const invalid = [pack, price, packs, pickup].find(
+        (el) => !el.validity.valid || !el.value.trim(),
+      );
+      status.textContent = invalid
+        ? invalid.labels![0].firstChild!.textContent!.trim() +
+          " · " +
+          (invalid.validationMessage || "Please fill in this field.")
+        : "";
+      settleValue(total, invalid ? "—" : currency.format((cents * qty) / 100));
+    }
+    item.addEventListener("input", () => {
+      const choice = item.selectedOptions[0].dataset;
+      pack.value = choice.pack!;
+      price.value = (Number(choice.cents) / 100).toFixed(2);
+    });
+    form.addEventListener("input", update);
+    form.addEventListener("reset", () => requestAnimationFrame(update));
+    form.addEventListener("submit", (event) => event.preventDefault());
+    update();
+  });
+</script>
+<style>
+  .listing {
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 16px;
+    margin-top: 30px;
+  }
+  .wide {
+    grid-column: 1/-1;
+  }
+  label {
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 0;
+  }
+  input,
+  select {
+    display: block;
+    width: 100%;
+    height: 50px;
+    margin-top: 8px;
+    padding: 0 12px;
+    border: 1px solid #71887a;
+    border-radius: 6px;
+    background: white;
+    font-size: 16px;
+    color: var(--green);
+    font-weight: 500;
+  }
+  input:invalid {
+    border-color: var(--rust);
+  }
+  form button {
+    font-weight: 700;
+    min-height: 44px;
+    margin-right: 12px;
+  }
+  form button:hover {
+    text-decoration: underline;
+  }
+  .listing-result {
+    max-width: 530px;
+    width: 100%;
+    justify-self: center;
+  }
+  .listing-card {
+    overflow: hidden;
+    background: white;
+    border-radius: 14px 14px 0 0;
+  }
+  .crop {
+    position: relative;
+    aspect-ratio: 2.45;
+    overflow: hidden;
+    background: var(--green);
+  }
+  .crop :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    opacity: 0;
+    transition:
+      opacity 0.36s,
+      transform 0.48s var(--ease);
+    transform: scale(1.04);
+  }
+  .crop :global(.shown) {
+    opacity: 1;
+    transform: none;
+  }
+  .detail,
+  .gross {
+    padding: clamp(18px, 2.2vw, 36px);
+  }
+  .seller {
+    font-size: 14px;
+    color: var(--rust);
+    font-weight: 650;
+  }
+  .listing h3 {
+    font-size: clamp(32px, 3vw, 46px);
+    margin: 18px 0 8px;
+  }
+  .price {
+    font-size: 19px;
+    overflow-wrap: anywhere;
+  }
+  .price b {
+    display: inline-block;
+  }
+  dl {
+    margin-top: 24px;
+  }
+  dl > div,
+  .gross {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  dl > div:last-child {
+    border: 0;
+    padding-bottom: 0;
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .gross {
+    background: var(--green);
+    color: white;
+    border-radius: 0 0 14px 14px;
+    font-weight: 650;
+  }
+  .gross small {
+    display: block;
+    font-weight: 400;
+    margin: 5px 0;
+  }
+  output {
+    font: clamp(26px, 2.2vw, 34px) var(--serif);
+    color: var(--gold);
+    overflow-wrap: anywhere;
+  }
+  .validation {
+    margin-top: 10px;
+    font-weight: 600;
+    color: var(--rust);
+  }
+  @media (max-width: 920px) {
+    .listing {
+      grid-template-columns: 1fr;
+      gap: 26px;
+    }
+  }
+  @media (max-width: 470px) {
+    form {
+      gap: 14px 10px;
+    }
+    label {
+      font-size: 14px;
+    }
+    .listing .editor p {
+      font-size: 16px;
+    }
+  }
+</style>

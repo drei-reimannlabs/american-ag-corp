@@ -4,10 +4,16 @@ Astro static site set in 2026. Use Node 24 and npm.
 
 - `npm ci` installs locked dependencies.
 - `npm run dev` starts local development.
-- `npm run build` generates the static site in dist/.
+- `npm run build` generates the static site in `dist/`.
 - `npm run preview` serves the latest build.
+- `npm run check` runs Astro and TypeScript diagnostics.
+- `npm test` checks the built site in Chromium, including mobile navigation, motion, downloads, filters, internal links and calculations. Run `npm run build` first. Tests use Python 3 to serve `dist/` locally. Set `CHROMIUM_PATH` or run `npx playwright install chromium` if Chromium is missing from `/usr/bin/chromium`.
 
-Edit the homepage in `src/pages/index.astro`, business navigation in `src/businesses.ts` and responsive styles in `src/style.css`.
+## Content
+
+Edit the homepage in `src/pages/index.astro`. The shared stylesheet is `src/style.css`, with page-specific styles in `src/styles/`. The site search in `src/data/directory.ts` pulls in stories, vacancies, businesses and answers at build time. Edit articles in `src/data/news.ts` and job descriptions in `src/data/jobs.ts`. Both collections generate detail pages. Update the downloadable press sheet in `src/data/facts.ts` when company figures change.
+
+The shopping basket, delivery scans, financial statements and milk lots are self-contained examples. The browser calculates results and generates CSV downloads locally. Saved roles use local storage. There is no account, checkout or applicant service connected to this site. Serve the build at the root of an HTTP server so assets and links resolve correctly.
 
 ## Assets
 
@@ -26,7 +32,6 @@ Unsplash photographs stored in `src/photos/` and served as responsive WebP image
 - [Milk](https://images.unsplash.com/photo-1550583724-b2692b85b150)
 - [Payment](https://images.unsplash.com/photo-1556742049-0cfed4f6a45d)
 - [Warehouse](https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d)
-
 - [barn](https://images.unsplash.com/photo-1500076656116-558758c991c1)
 - [pasture](https://images.unsplash.com/photo-1495107334309-fcf20504a5ab)
 - [greenhouse](https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5)
@@ -34,6 +39,20 @@ Unsplash photographs stored in `src/photos/` and served as responsive WebP image
 - [eggs](https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f)
 - [stand](https://images.unsplash.com/photo-1506484381205-f7945653044d)
 - [rows](https://images.unsplash.com/photo-1560493676-04071c5f467b)
+- [produce](https://images.unsplash.com/photo-1464226184884-fa280b87c399)
+- [soil](https://images.unsplash.com/photo-1590682680695-43b964a3ae17)
+- [grower](https://images.unsplash.com/photo-1589923188900-85dae523342b)
+- [apples](https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6)
+- [aisle](https://images.unsplash.com/photo-1553413077-190dd305871c)
+- [heifer](https://images.unsplash.com/photo-1546445317-29f4545e9d53)
+- [team](https://images.unsplash.com/photo-1521737711867-e3b97375f902)
+- [technician](https://images.unsplash.com/photo-1581091226825-a6a2a5aee158)
+- [honey](https://images.unsplash.com/photo-1587049352851-8d4e89133924)
+- [cheese](https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d)
+- [payment-counter](https://images.unsplash.com/photo-1556742111-a301076d9d18)
+- [harvest](https://images.unsplash.com/photo-1605000797499-95a51c5269ae)
+- [tomatoes](https://images.unsplash.com/photo-1461354464878-ad92f492a5a0)
+- [asparagus](https://images.unsplash.com/photo-1595855759920-86582396756a)
 
 ## Business pages
 

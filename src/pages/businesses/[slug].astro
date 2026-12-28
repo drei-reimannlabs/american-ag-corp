@@ -1,8 +1,13 @@
 ---
+import Dairy from "../../components/Dairy.astro";
+import GrowthBudget from "../../components/GrowthBudget.astro";
+import Ledger from "../../components/Ledger.astro";
+import Dispatch from "../../components/Dispatch.astro";
 import Photo from "../../components/Photo.astro";
 import FieldNotes from "../../components/FieldNotes.astro";
 import Showcase from "../../components/Showcase.astro";
 import Site from "../../layouts/Site.astro";
+import "../../styles/products.css";
 import Planner from "../../components/Planner.astro";
 import { businesses } from "../../businesses";
 import { guides } from "../../guides";
@@ -16,15 +21,39 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { business } = Astro.props;
 const { slug, name, icon } = business;
 const page = guides[slug];
-const [headline, accent] = {
-  "farmkit-card": ["Your harvest.", "Your card."],
-  "farmkit-capital": ["Buy seed before", "the first sale."],
-  "farmkit-market": ["Your market,", "open all night."],
-  "farmkit-distribution": ["Farm to door,", "across the Midwest."],
-  "farmkit-growth": ["Make room", "for next season."],
-  bestwest: ["Milk from farms", "closer to home."],
-}[slug];
-
+const products = {
+  "farmkit-market": [
+    "Order straight from the farm",
+    "Shop by grower, choose a pickup time or arrange Midwest delivery. Try a basket from one Wisconsin farm, or shop the current Wisconsin market.",
+    "Try a basket",
+  ],
+  "farmkit-distribution": [
+    "Your pickup window. Our electric fleet.",
+    "You choose when a driver collects your order. We deliver across the Midwest in 2–3 business days for $2.50 per product.",
+    "Track a shipment",
+  ],
+  "farmkit-capital": [
+    "Credit for the months before harvest",
+    "Active FarmKit farms can open a line of credit at rates as low as 1.99%. See how a season of draws and repayments changes the balance.",
+    "Account activity",
+  ],
+  "farmkit-card": [
+    "Skip the 2.9% fee",
+    "Pay on FarmKit with zero transaction fees. Choose debit or credit and preview three card finishes. At other merchants, the card uses Visa or American Express.",
+    "View statement",
+  ],
+  "farmkit-growth": [
+    "What will your next acre cost?",
+    "Plan the work, price the equipment and see what remains to finance. Explore grant and loan options for a farm expansion.",
+    "Project budgets",
+  ],
+  bestwest: [
+    "Dairy from the Great Lakes",
+    "Milk from FarmKit farms, processed in Wisconsin and Michigan. Find BestWest in the refrigerated cases at Target across the Midwest.",
+    "Trace a lot",
+  ],
+};
+const [headline, summary, experience] = products[slug];
 const toolLabel = {
   "farmkit-card": "Compare fees",
   "farmkit-distribution": "Delivery cost",
@@ -41,21 +70,23 @@ const toolLabel = {
 >
   <main class={"guide " + slug}>
     <section id="top" class="cover">
+      {slug === "bestwest" && (
+        <Photo
+          src="/cattle.jpg"
+          variant="scene"
+          alt=""
+          loading="eager"
+          fetchpriority="high"
+          class="dairy-hero"
+        />
+      )}
       <div class="wrap product">
         <div class="pitch">
           <h1>
             <i class={"fa-solid fa-" + icon}></i> {name}
           </h1>
-          <h2>
-            {headline}
-            <br />
-            <em>{accent}</em>
-          </h2>
-          <p>
-            {slug === "farmkit-card"
-              ? "The FarmKit Card takes the standard 2.9% transaction fee down to zero on FarmKit. For growers and shoppers alike."
-              : page.intro}
-          </p>
+          <h2>{headline}</h2>
+          <p>{summary}</p>
           {slug === "farmkit-card" && (
             <>
               <div class="types" role="group" aria-label="Card type">
@@ -101,18 +132,26 @@ const toolLabel = {
             </a>
           </div>
         </div>
-        <div class="showcase">
-          <Photo
-            loading="eager"
-            class="backdrop"
-            src={"/" + page.hero + ".jpg"}
-            alt=""
-          />
-          <Showcase slug={slug} />
-        </div>
+        {slug !== "bestwest" && (
+          <div
+            class="showcase"
+            id={slug === "farmkit-market" ? "experience" : undefined}
+          >
+            {slug !== "farmkit-card" && (
+              <Photo
+                loading="eager"
+                class="backdrop"
+                src={"/" + page.hero + ".jpg"}
+                alt=""
+              />
+            )}
+            <Showcase slug={slug} />
+          </div>
+        )}
       </div>
     </section>
     <div class="wrap jump">
+      <a href="#experience">{experience}</a>
       <a href="#overview">Overview</a>
       <a href="#approach">
         {
@@ -128,6 +167,16 @@ const toolLabel = {
       </a>
       <a href="#questions">FAQs</a>
     </div>
+    {slug !== "farmkit-market" && (
+      <div class="wash" id="experience">
+        {slug === "farmkit-distribution" && <Dispatch />}
+        {slug === "farmkit-capital" && <Ledger card={false} />}
+        {slug === "farmkit-card" && <Ledger card />}
+        {slug === "farmkit-growth" && <GrowthBudget />}
+        {slug === "bestwest" && <Dairy />}
+      </div>
+    )}
+    {slug === "farmkit-market" && <FieldNotes slug={slug} />}
     <section class="wrap split chapter" id="overview">
       <div>
         <h2>{page.heading}</h2>
@@ -160,24 +209,22 @@ const toolLabel = {
             </a>
           )}
           {slug === "farmkit-market" && (
-            <a class="btn" href="/businesses/farmkit-distribution/">
-              Explore delivery <i class="fa-solid fa-arrow-right"></i>
+            <a class="btn" href="/for-farms/">
+              Explore seller tools <i class="fa-solid fa-arrow-right"></i>
             </a>
           )}
         </div>
       </div>
     </section>
-    <FieldNotes slug={slug} />
+    {slug === "bestwest" && <FieldNotes slug={slug} />}
     <Planner slug={slug} />
     <section class="wrap split chapter" id="questions">
       <div>
-        <h2>
-          Common <em>questions.</em>
-        </h2>
+        <h2>Questions about {name}</h2>
       </div>
       <div>
-        {page.questions.map(([q, a]) => (
-          <details>
+        {page.questions.map(([q, a], index) => (
+          <details id={"answer-" + index}>
             <summary>
               {q}
               <i class="fa-solid fa-plus"></i>
@@ -188,7 +235,7 @@ const toolLabel = {
       </div>
     </section>
     <section class="wrap related">
-      <h2>Keep exploring</h2>
+      <h2>Related businesses</h2>
       <div class="split">
         {page.related.map((key) => {
           const other = businesses.find((b) => b.slug === key)!;

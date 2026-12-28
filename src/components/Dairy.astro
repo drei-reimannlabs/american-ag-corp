@@ -1,0 +1,74 @@
+---
+import Photo from "./Photo.astro";
+const lots = [
+  [
+    "BW-WI-1204",
+    "Whole milk",
+    "Wisconsin",
+    "December 4",
+    "milk",
+    "A half gallon of whole milk for the fridge. Try it with the strawberry milk recipe below.",
+  ],
+  [
+    "BW-MI-1118",
+    "Farmhouse cheese",
+    "Michigan",
+    "November 18",
+    "cheese",
+    "A table cheese for a picnic or a grilled sandwich. Pair slices with late-season apples.",
+  ],
+];
+---
+
+<section class="wrap tracing">
+  <div>
+    <h2>Read a BestWest lot code</h2>
+    <p>
+      A lot code connects a package to a production run. Choose a sample label
+      to see which plant handled the milk and when it was packed.
+    </p>
+    <label for="lot">Example package</label>
+    <select id="lot">
+      {lots.map(([code, name]) => (
+        <option>
+          {name} · {code}
+        </option>
+      ))}
+    </select>
+  </div>
+  <div aria-live="polite">
+    {lots.map(([code, name, place, date, photo, note], i) => (
+      <div class="lot" hidden={i !== 0}>
+        <Photo src={"/" + photo + ".jpg"} loading="lazy" alt={name} />
+        <div>
+          <h3>{name}</h3>
+          <p>{note}</p>
+          <dl>
+            <div>
+              <dt>Lot</dt>
+              <dd>{code}</dd>
+            </div>
+            <div>
+              <dt>Processed in</dt>
+              <dd>{place}</dd>
+            </div>
+            <div>
+              <dt>Pack date</dt>
+              <dd>{date}, 2026</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const select = document.querySelector<HTMLSelectElement>("#lot");
+    select?.addEventListener("change", () =>
+      document
+        .querySelectorAll<HTMLElement>(".lot")
+        .forEach((el, i) => (el.hidden = select.selectedIndex !== i)),
+    );
+  });
+</script>

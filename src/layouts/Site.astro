@@ -1,31 +1,54 @@
 ---
 import favicon from "@fortawesome/fontawesome-free/svgs/solid/wheat-awn.svg?url";
-import { ClientRouter } from "astro:transitions";
+import { ClientRouter, fade } from "astro:transitions";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/dm-serif-text/latin-400.css";
 import "@fontsource/dm-serif-text/latin-400-italic.css";
 import "@fortawesome/fontawesome-free/css/fontawesome.css";
 import "@fortawesome/fontawesome-free/css/solid.css";
 import "../style.css";
+import "../styles/site.css";
+import "../styles/editorial.css";
 import { businesses } from "../businesses";
+import { company, businessLinks, directory } from "../data/directory";
+import Photo from "../components/Photo.astro";
 interface Props {
   title: string;
   description: string;
 }
 const { title, description } = Astro.props;
+const home = Astro.url.pathname === "/";
+const groups = [
+  {
+    name: "Company",
+    id: "company-links",
+    rows: company.slice(0, 3),
+    feature: company[5],
+    img: "grower",
+  },
+  {
+    name: "Businesses",
+    id: "products",
+    rows: businessLinks,
+    feature: ["/#work", "All six businesses"],
+    img: "tomatoes",
+  },
+];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" transition:animate={fade({ duration: "0.32s" })}>
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href={favicon} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <ClientRouter />
   </head>
-  <body>
+  <body class:list={{ home }}>
     <a class="skip" href="#top">
       Skip to content
     </a>
@@ -45,38 +68,97 @@ const { title, description } = Astro.props;
         >
           <i class="fa-solid fa-bars"></i>
         </button>
-        <nav id="nav">
-          <div class="directory">
-            <button aria-controls="products" aria-expanded="false">
-              Our businesses <i class="fa-solid fa-chevron-down"></i>
-            </button>
-            <div id="products">
-              {businesses.map((b) => (
-                <a
-                  href={"/businesses/" + b.slug + "/"}
-                  aria-current={
-                    Astro.url.pathname.includes("/" + b.slug + "/")
-                      ? "page"
-                      : undefined
-                  }
-                >
-                  <i class={"fa-solid fa-" + b.icon}></i>
-                  {b.name}
+        <nav id="nav" aria-label="Main">
+          {groups.map(({ name, id, rows, img, feature }) => (
+            <div class="directory">
+              <button aria-expanded="false" aria-controls={id}>
+                {name}
+                <i class="fa-solid fa-chevron-down"></i>
+              </button>
+              <div class="flyout" id={id}>
+                <div>
+                  {rows.map(([href, text], i) => (
+                    <a
+                      href={href}
+                      aria-current={
+                        Astro.url.pathname === href ? "page" : undefined
+                      }
+                    >
+                      {id === "products" && (
+                        <i class={"fa-solid fa-" + businesses[i].icon}></i>
+                      )}
+                      {text}
+                    </a>
+                  ))}
+                </div>
+                <a class="promo" href={feature[0]}>
+                  <Photo
+                    src={"/" + img + ".jpg"}
+                    variant="small"
+                    loading="lazy"
+                    alt=""
+                  />
+                  {feature[1]} <i class="fa-solid fa-arrow-right"></i>
                 </a>
-              ))}
-              <a href="/#work">
-                View all businesses <i class="fa-solid fa-arrow-right"></i>
-              </a>
+              </div>
             </div>
-          </div>
-          <a href="/#company">Our story</a>
-          <a href="/#ownership">Ownership</a>
-          <a class="btn" href="/#people">
-            Life at AAC <i class="fa-solid fa-arrow-right"></i>
+          ))}
+          <a href="/newsroom/">Newsroom</a>
+          <a href="/careers/">Careers</a>
+          <a href="/help/" class="compact-link">
+            Help center
+          </a>
+          <a href="https://farmkit.us/" class="compact-link">
+            Shop FarmKit <i class="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         </nav>
+        <div class="utilities">
+          <button
+            aria-label="Search site"
+            class="open-search"
+            aria-haspopup="dialog"
+          >
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+          <a class="btn shop-link" href="https://farmkit.us/">
+            Shop FarmKit <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        </div>
       </div>
     </header>
+    <dialog id="find" aria-labelledby="find-title">
+      <div class="searchbar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <label id="find-title" class="sr-only" for="query">
+          Search AAC
+        </label>
+        <input
+          id="query"
+          type="search"
+          autocomplete="off"
+          autofocus
+          placeholder="Search businesses, jobs and stories"
+        />
+        <button aria-label="Close search">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="matches">
+        <div class="search-count" aria-live="polite">
+          Quick links
+        </div>
+        {directory.map(([href, label, tags, kind], i) => (
+          <a
+            href={href}
+            data-text={(label + " " + tags + " " + kind).toLowerCase()}
+            hidden={i >= 7}
+          >
+            {label}
+            <small>{kind}</small>
+          </a>
+        ))}
+      </div>
+    </dialog>
     <slot />
     <footer class="dark">
       <div class="wrap">
@@ -91,119 +173,53 @@ const { title, description } = Astro.props;
             <address>
               102 Fulton St
               <br />
-              Wausau, Wisconsin
+              Wausau, WI 54403
             </address>
+            <a href="/visit/">
+              Plan a visit <i class="fa-solid fa-arrow-right"></i>
+            </a>
           </div>
-          <div>
-            <b>Company</b>
-            <a href="/#company">Our story</a>
-            <a href="/#ownership">Ownership</a>
-            <a href="/#people">Life at AAC</a>
-          </div>
-          <div>
-            <b>Our businesses</b>
-            {businesses.map((b) => (
-              <a href={"/businesses/" + b.slug + "/"}>{b.name}</a>
-            ))}
-          </div>
-          <a class="circle" href="#top" aria-label="Back to top">
+          {[
+            ["Company", company.slice(0, 5)],
+            ["Businesses", businessLinks],
+            [
+              "Resources",
+              [
+                company[5],
+                company[6],
+                ["https://farmkit.us/", "Shop FarmKit"],
+                ["/newsroom/#press", "Press resources"],
+              ],
+            ],
+          ].map(([heading, links]) => (
+            <div>
+              <b>{heading}</b>
+              {(links as string[][]).map(([href, label]) => (
+                <a href={href}>{label}</a>
+              ))}
+            </div>
+          ))}
+          <a href="#top" class="circle" aria-label="Back to top">
             <i class="fa-solid fa-arrow-up"></i>
           </a>
         </div>
-        <small>© 2026 American Agriculture Corporation</small>
+        <div class="legal">
+          <small>© 2026 American Agriculture Corporation</small>
+          <a href="/privacy/">Privacy</a>
+          <a href="/accessibility/">Accessibility</a>
+        </div>
       </div>
     </footer>
     <script>
       import { initMotion } from "../motion";
-      let dispose = () => {};
-      document.addEventListener("astro:before-swap", () => dispose());
+      import { initSite } from "../site";
+      let current: AbortController;
+      document.addEventListener("astro:before-swap", () => current?.abort());
       document.addEventListener("astro:page-load", () => {
-        const controller = new AbortController();
-        const { signal } = controller;
-        const header = document.querySelector("header")!;
-        const menu = document.querySelector("#menu")!;
-        const dir = document.querySelector(".directory")!;
-        const trigger = dir.querySelector("button")!;
-        function closeDir() {
-          trigger.setAttribute("aria-expanded", "false");
-        }
-        function mobile(open: boolean) {
-          closeDir();
-          menu.setAttribute("aria-expanded", String(open));
-          menu.firstElementChild!.className = open
-            ? "fa-solid fa-xmark"
-            : "fa-solid fa-bars";
-          document.body.classList.toggle("open", open);
-        }
-        menu.addEventListener(
-          "click",
-          () => mobile(!document.body.classList.contains("open")),
-          { signal },
-        );
-        trigger.addEventListener(
-          "click",
-          () =>
-            trigger.setAttribute(
-              "aria-expanded",
-              String(trigger.getAttribute("aria-expanded") !== "true"),
-            ),
-          { signal },
-        );
-        document.addEventListener(
-          "click",
-          (e) => {
-            const target = e.target as Element;
-            if (target.closest("a")) mobile(false);
-            else if (!dir.contains(target)) closeDir();
-          },
-          { signal },
-        );
-        dir.addEventListener(
-          "focusout",
-          (e) => {
-            if (!dir.contains((e as FocusEvent).relatedTarget as Node))
-              closeDir();
-          },
-          { signal },
-        );
-        document.addEventListener(
-          "keydown",
-          (e) => {
-            if (
-              e.key === "Escape" &&
-              trigger.getAttribute("aria-expanded") === "true"
-            ) {
-              closeDir();
-              trigger.focus();
-              return;
-            }
-            if (!document.body.classList.contains("open")) return;
-            if (e.key === "Escape") {
-              mobile(false);
-              menu.focus();
-            }
-            if (e.key === "Tab") {
-              const first = header.querySelector("a")!,
-                last = header.querySelector<HTMLElement>("nav>.btn")!;
-              if (e.shiftKey && document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-              }
-              if (!e.shiftKey && document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-              }
-            }
-          },
-          { signal },
-        );
-        matchMedia("(max-width: 920px)").addEventListener(
-          "change",
-          () => mobile(false),
-          { signal },
-        );
-        initMotion(signal);
-        dispose = () => controller.abort();
+        current?.abort();
+        current = new AbortController();
+        initSite(current.signal);
+        initMotion(current.signal);
       });
     </script>
   </body>

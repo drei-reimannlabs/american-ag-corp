@@ -8,7 +8,7 @@ const { slug } = Astro.props;
 const seasons = [
   [
     "Spring",
-    "seedlings",
+    "asparagus",
     "Rhubarb, asparagus & early greens",
     "Look for tender stalks and greens that can go straight into a weeknight meal. Leave room for a second pickup as the season warms.",
   ],
@@ -35,9 +35,7 @@ const seasons = [
 
 {slug === "farmkit-market" && (
   <section class="seasonal wrap">
-    <h2>
-      A Wisconsin <em>market calendar.</em>
-    </h2>
+    <h2>Wisconsin harvest calendar</h2>
     <div class="seasons" role="group" aria-label="Select a season">
       {seasons.map(([season], i) => (
         <button aria-pressed={i === 1}>{season}</button>
@@ -58,18 +56,17 @@ const seasons = [
         </div>
       ))}
     </div>
+    <a href="https://farmkit.us/products" class="text-link">
+      Browse farm listings{" "}
+      <i class="fa-solid fa-arrow-up-right-from-square"></i>
+    </a>
   </section>
 )}
 {slug === "bestwest" && (
   <section class="wrap split recipe">
     <div>
-      <h2>
-        From the dairy case <em>to your kitchen.</em>
-      </h2>
-      <p>
-        Strawberry milk for two, made with ripe berries from the market and cold
-        milk from the fridge.
-      </p>
+      <h2>Strawberry milk for two</h2>
+      <p>Use ripe berries from the market and cold milk from the fridge.</p>
       <Photo
         loading="lazy"
         src="/berries.jpg"

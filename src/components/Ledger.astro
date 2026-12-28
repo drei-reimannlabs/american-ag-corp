@@ -1,0 +1,168 @@
+---
+interface Props {
+  card: boolean;
+}
+const { card } = Astro.props;
+type Transaction = readonly [
+  date: string,
+  title: string,
+  type: string,
+  note: string,
+  value: number,
+  delivery?: number,
+];
+const charges: Transaction[] = [
+  [
+    "Dec 7",
+    "Rib River Farm",
+    "FarmKit",
+    "Apples, eggs and honey · Order FK-0712 · Includes $7.50 delivery",
+    2825,
+    750,
+  ],
+  ["Dec 6", "Hillside Hardware", "Visa", "Garden supplies · Wausau, WI", 4920],
+  [
+    "Dec 4",
+    "North Mill Co-op",
+    "FarmKit",
+    "Winter pantry box · Order FK-0419",
+    7400,
+  ],
+  ["Dec 3", "River Street Cafe", "Amex", "Dining · Wausau, WI", 2350],
+  ["Dec 1", "Sunny Acre Dairy", "FarmKit", "Farm pickup · Order FK-0114", 3200],
+] as const;
+const credit: Transaction[] = [
+  [
+    "Sep 15",
+    "Harvest payment",
+    "Payment",
+    "Applied to outstanding principal after harvest",
+    -350000,
+  ],
+  [
+    "Jun 24",
+    "Irrigation repairs",
+    "Draw",
+    "Pump service · Invoice IR-80",
+    150000,
+  ],
+  [
+    "Apr 16",
+    "Starter supplies",
+    "Draw",
+    "Trays and growing mix · Invoice GS-42",
+    200000,
+  ],
+  ["Apr 03", "Spring seed", "Draw", "Seed invoice · Lot 162", 600000],
+] as const;
+const records = card ? charges : credit;
+const money = (cents: number) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
+    cents / 100,
+  );
+const feeSaved = (amount: number, delivery = 0) =>
+  Math.round(((amount - delivery) * 29) / 1000);
+const total = records.reduce((n, r) => n + r[4], 0);
+const saved = charges.reduce(
+  (n, r) => n + (r[2] === "FarmKit" ? feeSaved(r[4], r[5]) : 0),
+  0,
+);
+const csv = [
+  "Date,Description,Type,Reference,Amount (USD)",
+  ...records.map(([date, title, type, note, value]) =>
+    [date + " 2026", title, type, note, (value / 100).toFixed(2)]
+      .map((field) => '"' + field + '"')
+      .join(","),
+  ),
+].join("\r\n");
+---
+
+<section class="wrap ledger">
+  <div>
+    <h2>{card ? "A week with FarmKit Card" : "A year on a credit line"}</h2>
+    <p>
+      {card
+        ? "See how a sample card statement separates FarmKit purchases from purchases on Visa and American Express. Open a row for the order reference and fees saved."
+        : "Follow an example $15,000 line through planting, repairs and a harvest payment. The balance tracks principal only. Use the calculator below to estimate interest separately."}
+    </p>
+  </div>
+  <div class="statement">
+    <div class="record-head">
+      <span>
+        <i class="fa-solid fa-wheat-awn"></i>{" "}
+        {card ? "FarmKit Card •• 2014" : "FarmKit Capital"}
+      </span>
+      <small>Sample activity · 2026</small>
+    </div>
+    <div class="balances">
+      {(card
+        ? [
+            ["Week of Dec 1–7", money(total)],
+            ["Fees saved", money(saved)],
+          ]
+        : [
+            ["Principal balance", money(total)],
+            ["Available to draw", money(1500000 - total)],
+          ]
+      ).map(([label, amount]) => (
+        <div>
+          <small>{label}</small>
+          <b>{amount}</b>
+        </div>
+      ))}
+    </div>
+    <div class="statement-options">
+      <select aria-label="Filter activity">
+        <option value="">All activity</option>
+        {[...new Set(records.map((r) => r[2]))].map((label) => (
+          <option>{label}</option>
+        ))}
+      </select>
+      <a
+        download={
+          card ? "farmkit-card-sample.csv" : "farmkit-capital-sample.csv"
+        }
+        href={"data:text/csv;charset=utf-8," + encodeURIComponent(csv)}
+      >
+        <i class="fa-solid fa-download"></i> Export all · CSV
+      </a>
+    </div>
+    {records.map(([date, title, type, note, value, delivery]) => (
+      <details data-type={type}>
+        <summary>
+          <small>{date}</small>
+          <span>{title}</span>
+          <small>{type}</small>
+          <b>{money(value)}</b>
+          <i class="fa-solid fa-plus"></i>
+        </summary>
+        <p>
+          {note}
+          {card &&
+            (type === "FarmKit"
+              ? " · " +
+                money(feeSaved(value, delivery)) +
+                " saved in FarmKit fees"
+              : " · Outside FarmKit")}
+        </p>
+      </details>
+    ))}
+  </div>
+</section>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const select =
+      document.querySelector<HTMLSelectElement>(".statement select");
+    if (!select) return;
+    function filter() {
+      document
+        .querySelectorAll<HTMLDetailsElement>(".statement details")
+        .forEach(
+          (d) =>
+            (d.hidden = !!select?.value && d.dataset.type !== select.value),
+        );
+    }
+    select.addEventListener("change", filter);
+    filter();
+  });
+</script>

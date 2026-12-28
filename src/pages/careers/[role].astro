@@ -1,0 +1,111 @@
+---
+import Site from "../../layouts/Site.astro";
+import { jobs } from "../../data/jobs";
+export function getStaticPaths() {
+  return jobs.map((job) => ({
+    params: { role: job.id.toLowerCase() },
+    props: { job },
+  }));
+}
+const { job } = Astro.props;
+---
+
+<Site title={job.title + " | AAC Careers"} description={job.summary}>
+  <main class="wrap doc job" id="top">
+    <a class="back" href="/careers/#openings">
+      <i class="fa-solid fa-arrow-left"></i> All open roles
+    </a>
+    <div class="doc-head">
+      <small>
+        {job.id} &nbsp; / &nbsp; {job.team} &nbsp; / &nbsp; Full time
+      </small>
+      <h1>{job.title}</h1>
+      <p>{job.summary}</p>
+    </div>
+    <div class="doc-grid">
+      <aside>
+        <dl>
+          {[
+            ["Worksite", job.location],
+            ["Location", job.site],
+            ["Schedule", job.shift],
+            ["Base pay", job.pay],
+          ].map(([k, v]) => (
+            <div>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <button class="btn save" data-id={job.id} aria-pressed="false">
+          <i class="fa-solid fa-bookmark"></i>
+          <span>Save role</span>
+        </button>
+        <p class="hint" aria-live="polite">
+          Saved on this device.
+        </p>
+        <button class="inline-action" data-print>
+          Print job description
+        </button>
+      </aside>
+      <article>
+        <h2>What you’ll do</h2>
+        <ul>
+          {job.work.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+        <h2>What you’ll bring</h2>
+        <ul>
+          {job.needs.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+        <h2>Preparing for the interview</h2>
+        <p>
+          Our team asks candidates to talk through a situation from the job.
+          Here’s one to think about before meeting us.
+        </p>
+        <blockquote>{job.question}</blockquote>
+        <h2>Pay and benefits</h2>
+        <p>
+          The posted range is base pay. Employee ownership benefits begin after
+          one year. Our benefits also include health coverage, paid family leave
+          and retirement matching.
+        </p>
+        <a class="text-link" href="/careers/#benefits">
+          Compare benefits <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </article>
+    </div>
+  </main>
+  <script>
+    import { savedRoles, toggleRole } from "../../data/saved";
+    document.addEventListener("astro:page-load", () => {
+      const save = document.querySelector<HTMLButtonElement>(".save");
+      if (!save) return;
+      const id = save.dataset.id!;
+      function render() {
+        if (!save) return;
+        const saved = savedRoles().includes(id);
+        save.setAttribute("aria-pressed", String(saved));
+        save.querySelector("span")!.textContent = saved
+          ? "Remove saved role"
+          : "Save role";
+        document.querySelector(".hint")!.textContent = saved
+          ? "Saved on this device."
+          : "Save to revisit on this device.";
+      }
+      render();
+      save.addEventListener("click", () => {
+        try {
+          toggleRole(id);
+          render();
+        } catch {
+          document.querySelector(".hint")!.textContent =
+            "Storage is unavailable. Bookmark this page instead.";
+        }
+      });
+    });
+  </script>
+</Site>
