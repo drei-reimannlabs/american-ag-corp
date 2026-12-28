@@ -1,4 +1,7 @@
 ---
+import Photo from "../../components/Photo.astro";
+import FieldNotes from "../../components/FieldNotes.astro";
+import Showcase from "../../components/Showcase.astro";
 import Site from "../../layouts/Site.astro";
 import Planner from "../../components/Planner.astro";
 import { businesses } from "../../businesses";
@@ -13,6 +16,15 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { business } = Astro.props;
 const { slug, name, icon } = business;
 const page = guides[slug];
+const [headline, accent] = {
+  "farmkit-card": ["Your harvest.", "Your card."],
+  "farmkit-capital": ["Buy seed before", "the first sale."],
+  "farmkit-market": ["Your market,", "open all night."],
+  "farmkit-distribution": ["Farm to door,", "across the Midwest."],
+  "farmkit-growth": ["Make room", "for next season."],
+  bestwest: ["Milk from farms", "closer to home."],
+}[slug];
+
 const toolLabel = {
   "farmkit-card": "Compare fees",
   "farmkit-distribution": "Delivery cost",
@@ -27,36 +39,97 @@ const toolLabel = {
   title={name + " | American Agriculture Corporation"}
   description={page.intro}
 >
-  <main class="guide">
+  <main class={"guide " + slug}>
     <section id="top" class="cover">
-      <img fetchpriority="high" src={"/" + page.hero + ".jpg"} alt="" />
-      <div class="wrap">
-        <a class="crumb" href="/#work">
-          <i class="fa-solid fa-arrow-left"></i> Our businesses
-        </a>
-        <h1>{name}</h1>
-        <p>{page.intro}</p>
+      <div class="wrap product">
+        <div class="pitch">
+          <h1>
+            <i class={"fa-solid fa-" + icon}></i> {name}
+          </h1>
+          <h2>
+            {headline}
+            <br />
+            <em>{accent}</em>
+          </h2>
+          <p>
+            {slug === "farmkit-card"
+              ? "The FarmKit Card takes the standard 2.9% transaction fee down to zero on FarmKit. For growers and shoppers alike."
+              : page.intro}
+          </p>
+          {slug === "farmkit-card" && (
+            <>
+              <div class="types" role="group" aria-label="Card type">
+                <button
+                  aria-pressed="true"
+                  data-description="Pay directly from available funds."
+                >
+                  Debit
+                </button>
+                <button
+                  aria-pressed="false"
+                  data-description="Use your credit line and repay the balance."
+                >
+                  Credit
+                </button>
+              </div>
+              <small class="type-description" aria-live="polite">
+                Pay directly from available funds.
+              </small>
+            </>
+          )}
+          <div class="actions">
+            {toolLabel ? (
+              <a class="btn" id="tool-link" href="#planner" hidden>
+                {toolLabel} <i class="fa-solid fa-arrow-down"></i>
+              </a>
+            ) : slug === "bestwest" ? (
+              <a
+                class="btn"
+                href="https://www.target.com/store-locator/find-stores"
+              >
+                Find a Target store{" "}
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </a>
+            ) : (
+              <a class="btn" href="https://farmkit.us">
+                Shop Wisconsin{" "}
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </a>
+            )}
+            <a href="#overview">
+              How it works <i class="fa-solid fa-arrow-down"></i>
+            </a>
+          </div>
+        </div>
+        <div class="showcase">
+          <Photo
+            loading="eager"
+            class="backdrop"
+            src={"/" + page.hero + ".jpg"}
+            alt=""
+          />
+          <Showcase slug={slug} />
+        </div>
       </div>
     </section>
     <div class="wrap jump">
       <a href="#overview">Overview</a>
-      {toolLabel ? (
-        <a hidden id="tool-link" href="#planner">
-          {toolLabel}
-        </a>
-      ) : (
-        <a href="#approach">
-          {slug === "bestwest" ? "Find a store" : "For farms"}
-        </a>
-      )}
+      <a href="#approach">
+        {
+          {
+            "farmkit-market": "For growers",
+            "farmkit-capital": "Credit options",
+            "farmkit-card": "Fee savings",
+            "farmkit-growth": "Seasonal planning",
+            "farmkit-distribution": "Our fleet",
+            bestwest: "Processing",
+          }[slug]
+        }
+      </a>
       <a href="#questions">FAQs</a>
     </div>
     <section class="wrap split chapter" id="overview">
       <div>
-        <div class="label">
-          <i class={"fa-solid fa-" + icon}></i>
-          {name}
-        </div>
         <h2>{page.heading}</h2>
       </div>
       <div>
@@ -73,7 +146,7 @@ const toolLabel = {
     </section>
     <section class="dark" id="approach">
       <div class="wrap split feature">
-        <img src={"/" + page.photo + ".jpg"} loading="lazy" alt={page.alt} />
+        <Photo src={"/" + page.photo + ".jpg"} loading="lazy" alt={page.alt} />
         <div>
           <h2>{page.feature}</h2>
           <p>{page.story}</p>
@@ -94,11 +167,13 @@ const toolLabel = {
         </div>
       </div>
     </section>
+    <FieldNotes slug={slug} />
     <Planner slug={slug} />
     <section class="wrap split chapter" id="questions">
       <div>
-        <div class="label">More about {name}</div>
-        <h2>Common questions</h2>
+        <h2>
+          Common <em>questions.</em>
+        </h2>
       </div>
       <div>
         {page.questions.map(([q, a]) => (
@@ -113,12 +188,17 @@ const toolLabel = {
       </div>
     </section>
     <section class="wrap related">
-      <div class="label">Related businesses</div>
+      <h2>Keep exploring</h2>
       <div class="split">
         {page.related.map((key) => {
           const other = businesses.find((b) => b.slug === key)!;
           return (
             <a href={"/businesses/" + key + "/"}>
+              <Photo
+                alt=""
+                loading="lazy"
+                src={"/" + guides[key].hero + ".jpg"}
+              />
               <h3>
                 {other.name} <i class="fa-solid fa-arrow-right"></i>
               </h3>

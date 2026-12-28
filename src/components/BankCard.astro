@@ -1,0 +1,160 @@
+---
+import { getImage } from "astro:assets";
+import evergreen from "../photos/pasture.jpg";
+import harvest from "../photos/wheat.jpg";
+import dusk from "../photos/fields.jpg";
+const [green, gold, blue] = await Promise.all(
+  [evergreen, harvest, dusk].map(async (src) => {
+    const image = await getImage({
+      src,
+      width: 800,
+      format: "webp",
+      quality: 82,
+    });
+    return "url(" + image.src + ")";
+  }),
+);
+const { mini = false } = Astro.props;
+---
+
+<div
+  style={{ "--art-green": green, "--art-gold": gold, "--art-blue": blue }}
+  class:list={["plastic", { mini }]}
+>
+  <div class="face front">
+    <span class="word">
+      <i class="fa-solid fa-wheat-awn"></i> FarmKit
+    </span>
+    <b data-type>Debit</b>
+    <span class="chip"></span>
+    <i class="fa-solid fa-wifi"></i>
+    <span class="edition">Evergreen</span>
+    <small>•••• &nbsp; 2014</small>
+  </div>
+  {!mini && (
+    <div class="face reverse">
+      <div class="stripe"></div>
+      <span class="word">FarmKit</span>
+      <span class="networks">Visa &nbsp; / &nbsp; American Express</span>
+      <small>American Agriculture Corporation &nbsp; · &nbsp; Wausau, WI</small>
+    </div>
+  )}
+</div>
+<style>
+  .plastic {
+    width: 100%;
+    aspect-ratio: 1.586;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.75s cubic-bezier(0.22, 0.74, 0.21, 1);
+    container-type: inline-size;
+    color: white;
+    font: 500 1rem var(--sans);
+    letter-spacing: 0;
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 5cqw;
+    backface-visibility: hidden;
+    background:
+      linear-gradient(125deg, #123d34ec, #0b544585 65%, #082b20be),
+      var(--art-green) center/cover;
+    box-shadow:
+      inset 0 0 0 1px #ffffff66,
+      0 8px 12px #1a241922,
+      0 32px 38px -15px #17271266;
+    overflow: hidden;
+  }
+  :global([data-finish="Harvest"]) .front {
+    background:
+      linear-gradient(130deg, #4f1c09ed, #b446194f, #57210db3),
+      var(--art-gold) center/cover;
+  }
+  :global([data-finish="Dusk"]) .front {
+    background:
+      linear-gradient(120deg, #101632ea, #26335066, #131c3fbf),
+      var(--art-blue) center/cover;
+  }
+  .face > * {
+    position: absolute;
+  }
+  .word {
+    left: 7%;
+    top: 9%;
+    font: 7cqw var(--serif);
+    letter-spacing: -0.05em;
+  }
+  .word i {
+    font-size: 5.7cqw;
+    color: var(--gold);
+  }
+  b {
+    right: 7%;
+    top: 13%;
+    font-size: 3.1cqw;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+  }
+  .chip {
+    width: 14%;
+    height: 17%;
+    left: 8%;
+    top: 45%;
+    border-radius: 2cqw;
+    background: linear-gradient(130deg, #c89543, #ffedb9 45%, #ad7939);
+    border: 1px solid #fdde96;
+    display: grid;
+    place-items: center;
+  }
+  .chip:after {
+    content: "";
+    width: 46%;
+    height: 68%;
+    border: 1px solid #95712f;
+    border-radius: 1cqw;
+    box-shadow:
+      -5cqw 0 0 -2.5cqw #956e28,
+      5cqw 0 0 -2.5cqw #956e28;
+  }
+  .fa-wifi {
+    left: 24%;
+    top: 49%;
+    font-size: 6cqw;
+    transform: rotate(90deg);
+  }
+  .edition {
+    left: 7%;
+    bottom: 10%;
+    font: italic 5cqw var(--serif);
+  }
+  small {
+    right: 7%;
+    bottom: 11%;
+    font-size: 4cqw;
+    letter-spacing: 0.08em;
+  }
+  .reverse {
+    transform: rotateY(180deg);
+    background: #122f2a;
+  }
+  .stripe {
+    width: 100%;
+    height: 21%;
+    top: 12%;
+    background: #081411;
+  }
+  .reverse .word {
+    top: 42%;
+  }
+  .reverse small {
+    left: 7%;
+    font-size: 2.7cqw;
+  }
+  .networks {
+    left: 7%;
+    top: 61%;
+    font-weight: 700;
+    font-size: 4cqw;
+  }
+</style>

@@ -1,4 +1,5 @@
 ---
+import Photo from "../components/Photo.astro";
 import Site from "../layouts/Site.astro";
 import { businesses } from "../businesses";
 const benefits = [
@@ -13,7 +14,45 @@ const benefits = [
   ],
   ["Retirement", "We match Roth and 401(k) contributions two to one."],
 ];
-const photos = ["fields", "corn", "cattle"];
+import BankCard from "../components/BankCard.astro";
+const stories = [
+  [
+    "barn",
+    "American farms.",
+    "Closer than ever.",
+    "Shop directly from growers across all 50 states, from the first spring greens to the last apples of fall.",
+    "Explore FarmKit",
+    "/businesses/farmkit-market/",
+  ],
+  [
+    "pasture",
+    "A Midwest dairy",
+    "close to home.",
+    "Meet BestWest, made with milk from FarmKit farms and processed with solar power in Wisconsin and Michigan.",
+    "Meet BestWest",
+    "/businesses/bestwest/",
+  ],
+  [
+    "greenhouse",
+    "More room",
+    "to grow.",
+    "From a second greenhouse to a larger packing shed, plan your next investment with FarmKit Growth.",
+    "Plan an expansion",
+    "/businesses/farmkit-growth/",
+  ],
+];
+const tiles = [
+  ["market", "Shop the harvest", "Buy directly from farms nationwide."],
+  ["rows", "From field to door", "Midwest delivery in 2–3 business days."],
+  ["wheat", "Fund a season", "Farm credit lines from 1.99%."],
+  ["", "Keep the 2.9%", "Zero FarmKit transaction fees with debit or credit."],
+  ["seedlings", "Grow your farm", "Plan an expansion with grants and loans."],
+  [
+    "cattle",
+    "Meet BestWest",
+    "Dairy from FarmKit farms at Midwest Target stores.",
+  ],
+];
 ---
 
 <Site
@@ -21,83 +60,117 @@ const photos = ["fields", "corn", "cattle"];
   description="Meet the people behind FarmKit Market, a nationwide farmers market with Midwest delivery, farm financing and roots in Wausau, Wisconsin."
 >
   <main>
-    <section class="hero" id="top">
-      {photos.map((photo, i) => (
-        <img
-          class:list={{ active: i === 0 }}
-          src={"/" + photo + ".jpg"}
-          alt=""
+    <section
+      class="hero"
+      id="top"
+      aria-label="Featured stories"
+      aria-roledescription="carousel"
+    >
+      {stories.map(([image], i) => (
+        <Photo
+          variant="scene"
+          loading="eager"
+          class:list={["scene", { active: i === 0 }]}
+          src={"/" + image + ".jpg"}
           fetchpriority={i ? "low" : "high"}
+          alt=""
         />
       ))}
-      <div class="copy wrap">
-        <h1>
-          American farms.
-          <br />
-          Closer than ever.
-        </h1>
-        <p>
-          We bring the farmers market online, connecting growers directly with
-          customers across all 50 states.
-        </p>
-        <a class="btn" href="#work">
-          Explore FarmKit <i class="fa-solid fa-arrow-down"></i>
-        </a>
+      <div class="wrap stage" aria-live="polite">
+        {stories.map(([, first, last, copy, action, url], i) => (
+          <div class="slide" hidden={i !== 0}>
+            <h1>
+              {first}
+              <br />
+              <em>{last}</em>
+            </h1>
+            <p>{copy}</p>
+            <div class="actions">
+              <a class="btn gold" href={url}>
+                {action}
+                <i class="fa-solid fa-arrow-right"></i>
+              </a>
+              <a href="#company">
+                Our story <i class="fa-solid fa-arrow-down"></i>
+              </a>
+            </div>
+          </div>
+        ))}
       </div>
-      <div class="rail wrap">
-        <div>
-          <strong>150,000+</strong>Active sellers
-        </div>
-        <div>
-          <strong>35M</strong>Daily customers
-        </div>
-        <div>
-          <strong>120M</strong>Monthly active accounts
-        </div>
+      <div class="wrap rail">
         <div class="controls">
-          <button aria-label="Previous photo">
+          <button class="circle" aria-label="Previous photo">
             <i class="fa-solid fa-arrow-left"></i>
           </button>
-          <span aria-live="polite">01 / 03</span>
-          <button aria-label="Next photo">
+          <button class="circle" aria-label="Next photo">
             <i class="fa-solid fa-arrow-right"></i>
           </button>
+          <span>01</span>
+          <progress max="3" value="1" aria-label="Current story"></progress>03
+        </div>
+        <div class="thumbs">
+          {stories.map(([image, first, last], i) => (
+            <button aria-label={first + " " + last} aria-pressed={i === 0}>
+              <Photo variant="thumb" src={"/" + image + ".jpg"} alt="" />
+            </button>
+          ))}
         </div>
       </div>
     </section>
-    <section class="wrap split pad" id="work">
-      <div>
-        <div class="label">Our businesses</div>
-        <h2>Beyond the farm stand.</h2>
-        <img
-          loading="lazy"
-          src="/market.jpg"
-          alt="Fresh carrots and leeks at a farmers market"
-        />
+    <div class="stats wrap">
+      {[
+        ["store", "150,000+", "Active sellers"],
+        ["basket-shopping", "35 million", "Daily customers"],
+        ["users", "120 million", "Monthly active accounts"],
+        ["location-dot", "50 states", "Market coverage"],
+      ].map(([icon, n, caption]) => (
+        <div>
+          <i class={"fa-solid fa-" + icon}></i>
+          <span>
+            <strong>{n}</strong>
+            {caption}
+          </span>
+        </div>
+      ))}
+    </div>
+    <section class="wrap pad" id="work">
+      <div class="intro">
+        <h2>
+          Beyond the <em>farm stand.</em>
+        </h2>
+        <p>
+          Six businesses built around the people who grow our food and the
+          families who buy it.
+        </p>
       </div>
       <div id="farm-kit">
-        {businesses.map(({ name, icon, text, slug }, i) => (
-          <details name="business" open={i === 0}>
-            <summary>
-              <i class={"fa-solid fa-" + icon}></i>
-              {name}
-              <i class="fa-solid fa-plus"></i>
-            </summary>
-            {text.map((line) => (
-              <p>{line}</p>
-            ))}
-            <a class="learn" href={"/businesses/" + slug + "/"}>
-              Explore {name} <i class="fa-solid fa-arrow-right"></i>
-            </a>
-          </details>
+        {businesses.map(({ name, slug }, i) => (
+          <a class="learn tile" href={"/businesses/" + slug + "/"}>
+            {tiles[i][0] ? (
+              <Photo src={"/" + tiles[i][0] + ".jpg"} loading="lazy" alt="" />
+            ) : (
+              <div class="teaser">
+                <BankCard mini />
+              </div>
+            )}
+            <div class="tiletext">
+              <small>{name}</small>
+              <h3>{tiles[i][1]}</h3>
+              <p>{tiles[i][2]}</p>
+            </div>
+            <span class="circle">
+              <i class="fa-solid fa-arrow-right"></i>
+            </span>
+          </a>
         ))}
       </div>
     </section>
     <section id="company" class="dark pad">
       <div class="wrap split">
         <div id="history">
-          <div class="label">Our story</div>
-          <h2>It started in Wausau.</h2>
+          <h2>
+            It started in <em>Wausau.</em>
+          </h2>
           <p>
             In 2014, 17-year-old Ethan Reimann built Farm Kit at Reimann Labs
             LLC. His idea was simple. Even when the Saturday market closed,
@@ -115,10 +188,10 @@ const photos = ["fields", "corn", "cattle"];
           </p>
         </div>
         <div>
-          <img
+          <Photo
             loading="lazy"
-            src="/seedlings.jpg"
-            alt="A grower tending seedlings by hand"
+            src="/stand.jpg"
+            alt="Produce and flowers at a neighborhood farm stand"
           />
           <h3>102 Fulton St, Wausau, WI</h3>
           <p>
@@ -130,7 +203,6 @@ const photos = ["fields", "corn", "cattle"];
     </section>
     <section class="wrap pad split" id="ownership">
       <div>
-        <div class="label">Ownership</div>
         <h2>
           Employees own <em>90%</em> of AAC.
         </h2>
@@ -141,7 +213,7 @@ const photos = ["fields", "corn", "cattle"];
         </p>
       </div>
       <div id="people">
-        <div class="label">Life at AAC</div>
+        <h3>Life at AAC</h3>
         {benefits.map(([name, description]) => (
           <div class="benefit">
             <h3>{name}</h3>
@@ -152,15 +224,41 @@ const photos = ["fields", "corn", "cattle"];
     </section>
   </main>
   <script>
-    const photos = document.querySelectorAll(".hero img");
-    let current = 0;
-    document.querySelectorAll(".controls button").forEach((button, i) => {
-      button.addEventListener("click", () => {
-        photos[current].classList.remove("active");
-        current = (current + photos.length + (i ? 1 : -1)) % photos.length;
-        photos[current].classList.add("active");
+    document.addEventListener("astro:page-load", () => {
+      const slides = document.querySelectorAll<HTMLElement>(".slide");
+      if (!slides.length) return;
+      const thumbs = document.querySelectorAll(".thumbs button");
+      const scenes = document.querySelectorAll(".scene");
+      let active = 0;
+      function show(index: number) {
+        active = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+          slide.hidden = i !== active;
+          scenes[i].classList.toggle("active", i === active);
+          thumbs[i].setAttribute("aria-pressed", String(i === active));
+        });
         document.querySelector(".controls span")!.textContent =
-          "0" + (current + 1) + " / 03";
+          "0" + (active + 1);
+        document.querySelector("progress")!.value = active + 1;
+      }
+      thumbs.forEach((b, i) => b.addEventListener("click", () => show(i)));
+      document
+        .querySelectorAll(".controls button")
+        .forEach((b, i) =>
+          b.addEventListener("click", () => show(active + (i ? 1 : -1))),
+        );
+      const hero = document.querySelector(".hero")!;
+      let start = 0;
+      hero.addEventListener(
+        "touchstart",
+        (e) => {
+          start = (e as TouchEvent).touches[0].clientX;
+        },
+        { passive: true },
+      );
+      hero.addEventListener("touchend", (e) => {
+        const dx = (e as TouchEvent).changedTouches[0].clientX - start;
+        if (Math.abs(dx) > 80) show(active - Math.sign(dx));
       });
     });
   </script>

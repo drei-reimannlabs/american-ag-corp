@@ -1,0 +1,29 @@
+---
+import { Image } from "astro:assets";
+import type { HTMLAttributes } from "astro/types";
+interface Props extends Omit<HTMLAttributes<"img">, "src"> {
+  src: string;
+  alt: string;
+  variant?: "scene" | "thumb" | "small" | "standard";
+}
+const photos = import.meta.glob<{ default: ImageMetadata }>("../photos/*.jpg", {
+  eager: true,
+});
+const { src, variant = "standard", alt, ...attrs } = Astro.props;
+const image = photos["../photos" + src].default;
+const config = {
+  scene: { widths: [720, 1200, 1600, 2200], sizes: "100vw" },
+  standard: { widths: [480, 800, 1200], sizes: "(max-width:920px) 90vw, 46vw" },
+  thumb: { widths: [200], sizes: "92px" },
+  small: { widths: [240, 480], sizes: "200px" },
+};
+---
+
+<Image
+  src={image}
+  alt={alt}
+  {...config[variant]}
+  {...attrs}
+  format="webp"
+  quality={82}
+/>

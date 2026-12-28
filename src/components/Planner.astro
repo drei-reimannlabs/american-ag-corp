@@ -49,6 +49,65 @@ const plans: Partial<
   },
 };
 const plan = plans[slug];
+type Example = { name: string; story: string; values: number[] };
+const examples: Partial<Record<Slug, Example[]>> = {
+  "farmkit-distribution": [
+    {
+      name: "A small order",
+      story:
+        "A jar of honey and a carton of eggs count as two products, even when they travel to the same address.",
+      values: [2],
+    },
+    {
+      name: "Weekly basket",
+      story:
+        "Bread, milk, eggs, carrots, apples and potatoes make six products. The fee stays the same across the Midwest network.",
+      values: [6],
+    },
+  ],
+  "farmkit-card": [
+    {
+      name: "Family groceries",
+      story:
+        "A $60 weekly FarmKit basket adds up to $3,120 over 52 weeks. Compare the transaction fees on that year of purchases.",
+      values: [3120],
+    },
+    {
+      name: "Farm purchases",
+      story:
+        "A grower spends $500 a month on FarmKit for six months. See how much of that season’s budget stays on the farm.",
+      values: [3000],
+    },
+  ],
+  "farmkit-capital": [
+    {
+      name: "Spring seed",
+      story:
+        "A farm has $4,000 available for a $12,000 seed order. Compare the cost of covering the $8,000 gap until the first harvest in 90 days.",
+      values: [8000, 1.99, 90],
+    },
+    {
+      name: "Delayed harvest",
+      story:
+        "Rain pushes the same crop back a month. Holding the $8,000 balance for 120 days adds about $13 in interest at this example rate.",
+      values: [8000, 1.99, 120],
+    },
+  ],
+  "farmkit-growth": [
+    {
+      name: "New cooler",
+      story:
+        "A walk-in cooler and site work total $75,000. The farm can commit $15,000 in cash and has a $10,000 grant in hand.",
+      values: [75000, 15000, 10000],
+    },
+    {
+      name: "Without a grant",
+      story:
+        "Keep the $75,000 build and $15,000 cash contribution, but leave out a grant that hasn’t been awarded. What would you need to finance?",
+      values: [75000, 15000, 0],
+    },
+  ],
+};
 ---
 
 {plan && (
@@ -61,9 +120,21 @@ const plan = plans[slug];
   >
     <div class="wrap split">
       <div>
-        <div class="label">Planning tool</div>
         <h2 id="tool-title">{plan.title}</h2>
         <p>{plan.description}</p>
+        <div class="examples">
+          <h3>Try an example</h3>
+          {examples[slug]?.map((ex) => (
+            <button
+              data-values={JSON.stringify(ex.values)}
+              data-story={ex.story}
+              aria-pressed="false"
+            >
+              {ex.name}
+            </button>
+          ))}
+          <p aria-live="polite" hidden></p>
+        </div>
       </div>
       <div class="inputs">
         {plan.fields.map(([name, value, step = 0.01, min = 0]) => (
@@ -82,7 +153,8 @@ const plan = plans[slug];
         ))}
         <div class="result">
           {plan.label}
-          <output aria-live="polite"></output>
+          <output aria-live="off"></output>
+          <span class="sr-only" aria-live="polite"></span>
         </div>
         <small class="formula"></small>
       </div>
@@ -94,51 +166,100 @@ const plan = plans[slug];
     style: "currency",
     currency: "USD",
   });
-  document.querySelectorAll<HTMLElement>(".planner").forEach((section) => {
-    const inputs = Array.from(section.querySelectorAll("input"));
-    const result = section.querySelector("output")!;
-    const formula = section.querySelector(".formula")!;
-    function update() {
-      const invalid = inputs.find((field) => !field.validity.valid);
-      if (invalid) {
-        result.value = "—";
-        formula.textContent = invalid.validationMessage;
-        return;
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>(".planner").forEach((section) => {
+      const inputs = Array.from(section.querySelectorAll("input"));
+      const result = section.querySelector("output")!;
+      const formula = section.querySelector(".formula")!;
+      let frame = 0,
+        shown = 0;
+      const announce = section.querySelector(".sr-only")!;
+      function roll(amount: number) {
+        const from = shown;
+        const start = performance.now();
+        const duration =
+          matchMedia("(prefers-reduced-motion:reduce)").matches || !result.value
+            ? 0
+            : 450;
+        function draw(now: number) {
+          const t = duration
+            ? Math.min(1, Math.max(0, (now - start) / duration))
+            : 1;
+          shown =
+            t === 1 ? amount : from + (amount - from) * (1 - (1 - t) ** 3);
+          result.value = money.format(shown);
+          if (t < 1) frame = requestAnimationFrame(draw);
+          else announce.textContent = result.value;
+        }
+        draw(start);
       }
-      const [a, b, c] = inputs.map((field) => field.valueAsNumber);
-      let amount = 0;
-      let note = "";
-      switch (section.dataset.kind) {
-        case "farmkit-distribution":
-          amount = a * 2.5;
-          note = a + " × $2.50 per product";
-          break;
-        case "farmkit-card":
-          amount = Math.round((a * 100 * 29) / 1000) / 100;
-          note =
-            "Standard card fee " +
-            money.format(amount) +
-            " · FarmKit Card fee $0.00";
-          break;
-        case "farmkit-capital":
-          amount = (((a * b) / 100) * c) / 365;
-          note = money.format(a) + " × " + b + "% × " + c + " / 365";
-          break;
-        case "farmkit-growth":
-          amount = Math.max(0, a - b - c);
-          note =
-            "Funding available " +
-            money.format(b + c) +
-            " · Project cost " +
-            money.format(a);
-          break;
+      function update() {
+        cancelAnimationFrame(frame);
+        const invalid = inputs.find((field) => !field.validity.valid);
+        if (invalid) {
+          result.value = "—";
+          announce.textContent = formula.textContent =
+            invalid.validationMessage;
+          return;
+        }
+        const [a, b, c] = inputs.map((field) => field.valueAsNumber);
+        let amount = 0;
+        let note = "";
+        switch (section.dataset.kind) {
+          case "farmkit-distribution":
+            amount = a * 2.5;
+            note = a + " × $2.50 per product";
+            break;
+          case "farmkit-card":
+            amount = Math.round((a * 100 * 29) / 1000) / 100;
+            note =
+              "Standard card fee " +
+              money.format(amount) +
+              " · FarmKit Card fee $0.00";
+            break;
+          case "farmkit-capital":
+            amount = (((a * b) / 100) * c) / 365;
+            note = money.format(a) + " × " + b + "% × " + c + " / 365";
+            break;
+          case "farmkit-growth":
+            amount = Math.max(0, a - b - c);
+            note =
+              "Funding available " +
+              money.format(b + c) +
+              " · Project cost " +
+              money.format(a);
+            break;
+        }
+        roll(amount);
+        formula.textContent = note;
       }
-      result.value = money.format(amount);
-      formula.textContent = note;
-    }
-    section.addEventListener("input", update);
-    update();
-    section.hidden = false;
-    document.getElementById("tool-link")?.removeAttribute("hidden");
+      const story = section.querySelector<HTMLElement>(".examples p")!;
+      const presets =
+        section.querySelectorAll<HTMLButtonElement>(".examples button");
+      function setPreset(selected?: HTMLButtonElement) {
+        presets.forEach((b) =>
+          b.setAttribute("aria-pressed", String(b === selected)),
+        );
+        story.hidden = !selected;
+        story.textContent = selected?.dataset.story ?? "";
+      }
+      presets.forEach((button) =>
+        button.addEventListener("click", () => {
+          const values = JSON.parse(button.dataset.values!);
+          inputs.forEach(
+            (input, index) => (input.valueAsNumber = values[index]),
+          );
+          setPreset(button);
+          update();
+        }),
+      );
+      section.addEventListener("input", () => {
+        setPreset();
+        update();
+      });
+      update();
+      section.hidden = false;
+      document.getElementById("tool-link")?.removeAttribute("hidden");
+    });
   });
 </script>

@@ -1,0 +1,194 @@
+---
+import Photo from "./Photo.astro";
+import BankCard from "./BankCard.astro";
+import type { Slug } from "../guides";
+interface Props {
+  slug: Slug;
+}
+const { slug } = Astro.props;
+---
+
+{slug === "farmkit-card" && (
+  <div class="wallet" data-finish="Evergreen">
+    <button class="flip" aria-label="Turn card over" aria-pressed="false">
+      <BankCard />
+    </button>
+    <div class="finishes" role="group" aria-label="Card finish">
+      {["Evergreen", "Harvest", "Dusk"].map((name, i) => (
+        <button aria-pressed={i === 0} aria-label={name} title={name}></button>
+      ))}
+      <span>Evergreen</span>
+      <button class="turn">
+        <i class="fa-solid fa-rotate"></i> Flip
+      </button>
+    </div>
+  </div>
+)}
+{slug === "farmkit-market" && (
+  <div class="shop paper">
+    <div class="shophead">
+      FarmKit <i class="fa-solid fa-basket-shopping"></i>
+    </div>
+    <div class="categories">
+      {[
+        ["market", "Produce"],
+        ["eggs", "Eggs"],
+        ["milk", "Dairy"],
+        ["greenhouse", "Flowers"],
+      ].map(([img, name]) => (
+        <a href={"https://farmkit.us/products?category=" + name.toLowerCase()}>
+          <Photo variant="small" alt="" src={"/" + img + ".jpg"} />
+          <span>
+            {name}
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          </span>
+        </a>
+      ))}
+    </div>
+    <small>Shop Wisconsin farms on farmkit.us</small>
+  </div>
+)}
+{slug === "farmkit-distribution" && (
+  <div class="ticket paper">
+    <div class="shophead">
+      FarmKit <i class="fa-solid fa-truck-fast"></i>
+    </div>
+    <label for="orderday">If your order is placed on</label>
+    <select id="orderday">
+      {[
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+      ].map((d) => (
+        <option>{d}</option>
+      ))}
+    </select>
+    <p>Estimated arrival</p>
+    <strong aria-live="polite">Wednesday – Thursday</strong>
+    <small>
+      2–3 business days · Excludes weekends and assumes no holidays.
+    </small>
+    <div class="stub">
+      Midwest delivery <b>$2.50 per product</b>
+    </div>
+  </div>
+)}
+{slug === "farmkit-capital" && (
+  <div class="paper season">
+    <h3>What a month costs</h3>
+    <p>Interest on $8,000 at 1.99% a year</p>
+    {[30, 60, 90, 120].map((d) => (
+      <div class="duration">
+        {d} days{" "}
+        <meter
+          aria-label={d + " days interest relative to 120 days"}
+          max="120"
+          value={d}
+        ></meter>
+        <b>${((8000 * 0.0199 * d) / 365).toFixed(2)}</b>
+      </div>
+    ))}
+    <small>
+      Simple interest, constant balance, no fees. Change the assumptions in the
+      calculator.
+    </small>
+  </div>
+)}
+{slug === "farmkit-growth" && (
+  <div class="paper plan">
+    <h3>Expansion notebook</h3>
+    <p>Before you price a new greenhouse</p>
+    {[
+      "Count the orders you turned away",
+      "Estimate extra sales per season",
+      "Get site and installation quotes",
+      "Budget winter heating and labor",
+      "Compare funding scenarios",
+    ].map((item) => (
+      <label>
+        <input type="checkbox" />
+        <span>{item}</span>
+      </label>
+    ))}
+    <small aria-live="polite">0 of 5 ready · Session checklist</small>
+  </div>
+)}
+{slug === "bestwest" && (
+  <figure class="dairy">
+    <Photo
+      variant="small"
+      alt="A glass of fresh milk being poured"
+      src="/milk.jpg"
+    />
+    <figcaption>
+      <i class="fa-solid fa-cow"></i>BestWest<small>Midwest dairy</small>
+    </figcaption>
+  </figure>
+)}
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const wallet = document.querySelector<HTMLElement>(".wallet");
+    if (wallet) {
+      const flip = wallet.querySelector<HTMLButtonElement>(".flip")!;
+      flip.addEventListener("click", () =>
+        flip.setAttribute(
+          "aria-pressed",
+          String(flip.getAttribute("aria-pressed") !== "true"),
+        ),
+      );
+      wallet
+        .querySelector(".turn")!
+        .addEventListener("click", () => flip.click());
+      const finishes = wallet.querySelectorAll(
+        ".finishes button[aria-pressed]",
+      );
+      finishes.forEach((button) =>
+        button.addEventListener("click", () => {
+          finishes.forEach((b) =>
+            b.setAttribute("aria-pressed", String(b === button)),
+          );
+          wallet.dataset.finish = button.getAttribute("aria-label")!;
+          wallet.querySelector(".finishes span")!.textContent =
+            wallet.dataset.finish;
+          flip.setAttribute("aria-pressed", "false");
+        }),
+      );
+      const options = document.querySelectorAll<HTMLElement>(".types button");
+      options.forEach((button) =>
+        button.addEventListener("click", () => {
+          options.forEach((b) =>
+            b.setAttribute("aria-pressed", String(b === button)),
+          );
+          wallet.querySelector("[data-type]")!.textContent = button.textContent;
+          document.querySelector(".type-description")!.textContent =
+            button.dataset.description!;
+          flip.setAttribute("aria-pressed", "false");
+        }),
+      );
+    }
+    const select = document.querySelector<HTMLSelectElement>("#orderday");
+    if (select) {
+      const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+      const update = () => {
+        const index = Math.min(select.selectedIndex, 4);
+        document.querySelector(".ticket strong")!.textContent =
+          days[(index + 2) % 5] + " – " + days[(index + 3) % 5];
+      };
+      select.addEventListener("change", update);
+      update();
+    }
+    const plan = document.querySelector(".plan");
+    if (plan) {
+      const refresh = () =>
+        (plan.querySelector("small")!.textContent =
+          plan.querySelectorAll(":checked").length +
+          " of 5 ready · This page only");
+      plan.addEventListener("change", refresh);
+      refresh();
+    }
+  });
+</script>

@@ -1,6 +1,9 @@
 ---
-import "@fontsource-variable/roboto";
-import "@fontsource-variable/roboto-slab";
+import favicon from "@fortawesome/fontawesome-free/svgs/solid/wheat-awn.svg?url";
+import { ClientRouter } from "astro:transitions";
+import "@fontsource-variable/dm-sans";
+import "@fontsource/dm-serif-text/latin-400.css";
+import "@fontsource/dm-serif-text/latin-400-italic.css";
 import "@fortawesome/fontawesome-free/css/fontawesome.css";
 import "@fortawesome/fontawesome-free/css/solid.css";
 import "../style.css";
@@ -16,12 +19,17 @@ const { title, description } = Astro.props;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <ClientRouter />
   </head>
   <body>
-    <header>
+    <a class="skip" href="#top">
+      Skip to content
+    </a>
+    <header transition:name="masthead" transition:animate="none">
       <div class="wrap bar">
         <a class="brand" href="/">
           <i class="fa-solid fa-wheat-awn"></i>
@@ -38,11 +46,33 @@ const { title, description } = Astro.props;
           <i class="fa-solid fa-bars"></i>
         </button>
         <nav id="nav">
-          <a href="/#work">Our businesses</a>
+          <div class="directory">
+            <button aria-controls="products" aria-expanded="false">
+              Our businesses <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div id="products">
+              {businesses.map((b) => (
+                <a
+                  href={"/businesses/" + b.slug + "/"}
+                  aria-current={
+                    Astro.url.pathname.includes("/" + b.slug + "/")
+                      ? "page"
+                      : undefined
+                  }
+                >
+                  <i class={"fa-solid fa-" + b.icon}></i>
+                  {b.name}
+                </a>
+              ))}
+              <a href="/#work">
+                View all businesses <i class="fa-solid fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
           <a href="/#company">Our story</a>
           <a href="/#ownership">Ownership</a>
-          <a class="outline" href="/#people">
-            Life at AAC <i class="fa-solid fa-arrow-down"></i>
+          <a class="btn" href="/#people">
+            Life at AAC <i class="fa-solid fa-arrow-right"></i>
           </a>
         </nav>
       </div>
@@ -50,87 +80,130 @@ const { title, description } = Astro.props;
     <slot />
     <footer class="dark">
       <div class="wrap">
-        <div>
-          <h3>American Agriculture Corporation</h3>
-          <address>
-            102 Fulton St
-            <br />
-            Wausau, Wisconsin
-          </address>
+        <div class="footgrid">
+          <div>
+            <a class="brand" href="/">
+              <i class="fa-solid fa-wheat-awn"></i>
+              <span>
+                American Agriculture<small>Corporation</small>
+              </span>
+            </a>
+            <address>
+              102 Fulton St
+              <br />
+              Wausau, Wisconsin
+            </address>
+          </div>
+          <div>
+            <b>Company</b>
+            <a href="/#company">Our story</a>
+            <a href="/#ownership">Ownership</a>
+            <a href="/#people">Life at AAC</a>
+          </div>
+          <div>
+            <b>Our businesses</b>
+            {businesses.map((b) => (
+              <a href={"/businesses/" + b.slug + "/"}>{b.name}</a>
+            ))}
+          </div>
+          <a class="circle" href="#top" aria-label="Back to top">
+            <i class="fa-solid fa-arrow-up"></i>
+          </a>
         </div>
-        <div>
-          <a href="/#work">Our businesses</a>
-          <a href="/#company">Our story</a>
-        </div>
-        <div>
-          {businesses.map((b) => (
-            <a href={"/businesses/" + b.slug + "/"}>{b.name}</a>
-          ))}
-        </div>
-        <div>
-          <a href="/#ownership">Ownership</a>
-          <a href="/#people">Life at AAC</a>
-        </div>
-        <a href="#top">
-          Back to top <i class="fa-solid fa-arrow-up"></i>
-        </a>
         <small>© 2026 American Agriculture Corporation</small>
       </div>
     </footer>
     <script>
-      const header = document.querySelector("header")!;
-      const menu = document.querySelector("#menu")!;
-      function updateHeader() {
-        header.classList.toggle("solid", window.scrollY > 32);
-      }
-      updateHeader();
-      window.addEventListener("scroll", updateHeader, { passive: true });
-      function toggleMenu(open: boolean) {
-        menu.setAttribute("aria-expanded", String(open));
-        menu.firstElementChild!.className = open
-          ? "fa-solid fa-xmark"
-          : "fa-solid fa-bars";
-        document.body.classList.toggle("open", open);
-      }
-      menu.addEventListener("click", () =>
-        toggleMenu(!document.body.classList.contains("open")),
-      );
-      header.addEventListener("click", (event) => {
-        if ((event.target as Element).closest("a")) toggleMenu(false);
-      });
-      document.addEventListener("keydown", (event) => {
-        if (!document.body.classList.contains("open")) return;
-        if (event.key === "Escape") {
-          toggleMenu(false);
-          menu.focus();
+      import { initMotion } from "../motion";
+      let dispose = () => {};
+      document.addEventListener("astro:before-swap", () => dispose());
+      document.addEventListener("astro:page-load", () => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        const header = document.querySelector("header")!;
+        const menu = document.querySelector("#menu")!;
+        const dir = document.querySelector(".directory")!;
+        const trigger = dir.querySelector("button")!;
+        function closeDir() {
+          trigger.setAttribute("aria-expanded", "false");
         }
-        if (event.key === "Tab") {
-          const first = header.querySelector("a")!;
-          const last = header.querySelector("nav a:last-child") as HTMLElement;
-          if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-          }
+        function mobile(open: boolean) {
+          closeDir();
+          menu.setAttribute("aria-expanded", String(open));
+          menu.firstElementChild!.className = open
+            ? "fa-solid fa-xmark"
+            : "fa-solid fa-bars";
+          document.body.classList.toggle("open", open);
         }
-      });
-      matchMedia("(max-width: 900px)").addEventListener("change", () =>
-        toggleMenu(false),
-      );
-      document.querySelectorAll("summary").forEach((summary) => {
-        summary.addEventListener("click", () => {
-          requestAnimationFrame(() => {
-            const bounds = summary.getBoundingClientRect();
+        menu.addEventListener(
+          "click",
+          () => mobile(!document.body.classList.contains("open")),
+          { signal },
+        );
+        trigger.addEventListener(
+          "click",
+          () =>
+            trigger.setAttribute(
+              "aria-expanded",
+              String(trigger.getAttribute("aria-expanded") !== "true"),
+            ),
+          { signal },
+        );
+        document.addEventListener(
+          "click",
+          (e) => {
+            const target = e.target as Element;
+            if (target.closest("a")) mobile(false);
+            else if (!dir.contains(target)) closeDir();
+          },
+          { signal },
+        );
+        dir.addEventListener(
+          "focusout",
+          (e) => {
+            if (!dir.contains((e as FocusEvent).relatedTarget as Node))
+              closeDir();
+          },
+          { signal },
+        );
+        document.addEventListener(
+          "keydown",
+          (e) => {
             if (
-              bounds.top < header.offsetHeight ||
-              bounds.bottom > innerHeight - 128
+              e.key === "Escape" &&
+              trigger.getAttribute("aria-expanded") === "true"
             ) {
-              summary.scrollIntoView({ block: "start" });
+              closeDir();
+              trigger.focus();
+              return;
             }
-          });
-        });
+            if (!document.body.classList.contains("open")) return;
+            if (e.key === "Escape") {
+              mobile(false);
+              menu.focus();
+            }
+            if (e.key === "Tab") {
+              const first = header.querySelector("a")!,
+                last = header.querySelector<HTMLElement>("nav>.btn")!;
+              if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+              }
+              if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+              }
+            }
+          },
+          { signal },
+        );
+        matchMedia("(max-width: 920px)").addEventListener(
+          "change",
+          () => mobile(false),
+          { signal },
+        );
+        initMotion(signal);
+        dispose = () => controller.abort();
       });
     </script>
   </body>

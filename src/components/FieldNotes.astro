@@ -1,0 +1,112 @@
+---
+import Photo from "./Photo.astro";
+import type { Slug } from "../guides";
+interface Props {
+  slug: Slug;
+}
+const { slug } = Astro.props;
+const seasons = [
+  [
+    "Spring",
+    "seedlings",
+    "Rhubarb, asparagus & early greens",
+    "Look for tender stalks and greens that can go straight into a weeknight meal. Leave room for a second pickup as the season warms.",
+  ],
+  [
+    "Summer",
+    "berries",
+    "Strawberries, tomatoes & sweet corn",
+    "Order berries close to the day you’ll use them. Ask your grower about larger quantities if you’re putting up jam or freezing corn.",
+  ],
+  [
+    "Autumn",
+    "market",
+    "Carrots, potatoes & winter squash",
+    "Compare loose vegetables with storage boxes. A larger share works best when you have a cool spot for roots and a dry shelf for squash.",
+  ],
+  [
+    "Winter",
+    "eggs",
+    "Eggs, dairy & pantry staples",
+    "Check winter pickup hours before ordering. Pair year-round staples with local honey or preserves from the summer harvest.",
+  ],
+];
+---
+
+{slug === "farmkit-market" && (
+  <section class="seasonal wrap">
+    <h2>
+      A Wisconsin <em>market calendar.</em>
+    </h2>
+    <div class="seasons" role="group" aria-label="Select a season">
+      {seasons.map(([season], i) => (
+        <button aria-pressed={i === 1}>{season}</button>
+      ))}
+    </div>
+    <div aria-live="polite">
+      {seasons.map(([, img, title, copy], i) => (
+        <div class="split harvest" hidden={i !== 1}>
+          <Photo loading="lazy" src={"/" + img + ".jpg"} alt="" />
+          <div>
+            <h3>{title}</h3>
+            <p>{copy}</p>
+            <small>
+              Typical Wisconsin selections. Harvest dates and availability vary
+              by farm.
+            </small>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+{slug === "bestwest" && (
+  <section class="wrap split recipe">
+    <div>
+      <h2>
+        From the dairy case <em>to your kitchen.</em>
+      </h2>
+      <p>
+        Strawberry milk for two, made with ripe berries from the market and cold
+        milk from the fridge.
+      </p>
+      <Photo
+        loading="lazy"
+        src="/berries.jpg"
+        alt="Strawberries gathered between rows of berry plants"
+      />
+    </div>
+    <div>
+      <h3>Fresh strawberry milk</h3>
+      <ul>
+        <li>1 cup ripe strawberries, hulled</li>
+        <li>2 cups cold milk</li>
+        <li>1 teaspoon honey, optional</li>
+      </ul>
+      <p>
+        Rinse the berries and pat them dry. Mash them with a fork in a bowl
+        until the juices run. Taste before adding honey, especially at the
+        height of berry season.
+      </p>
+      <p>
+        Divide the fruit between two glasses, pour in the milk and stir well.
+        For a smoother drink, blend the fruit and milk together and pour through
+        a fine strainer.
+      </p>
+    </div>
+  </section>
+)}
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const buttons = document.querySelectorAll(".seasons button");
+    const harvests = document.querySelectorAll<HTMLElement>(".harvest");
+    buttons.forEach((btn, i) =>
+      btn.addEventListener("click", () => {
+        buttons.forEach((b, j) =>
+          b.setAttribute("aria-pressed", String(i === j)),
+        );
+        harvests.forEach((panel, j) => (panel.hidden = i !== j));
+      }),
+    );
+  });
+</script>

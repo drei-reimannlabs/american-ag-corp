@@ -8,8 +8,8 @@
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview"
   },
   "dependencies": {
-    "@fontsource-variable/roboto": "^6.0.1",
-    "@fontsource-variable/roboto-slab": "^6.0.1",
+    "@fontsource-variable/dm-sans": "^6.0.1",
+    "@fontsource/dm-serif-text": "^6.0.0",
     "@fortawesome/fontawesome-free": "^7.3.1",
     "astro": "^7.5.3"
   }
