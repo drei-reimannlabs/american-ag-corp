@@ -1,0 +1,253 @@
+---
+import "@fontsource-variable/roboto";
+import "@fontsource-variable/roboto-slab";
+import "@fortawesome/fontawesome-free/css/fontawesome.css";
+import "@fortawesome/fontawesome-free/css/solid.css";
+import "../style.css";
+
+const slides = [
+  {
+    image: "fields",
+    title: ["Rooted in Wisconsin.", "Growing together."],
+    text: "We build technology that connects American farmers with the communities they feed.",
+    link: "#company",
+    action: "Our Story",
+  },
+  {
+    image: "market",
+    title: ["The farmers market,", "open around the clock."],
+    text: "With Farm Kit, neighbors can shop local farms any day of the week and pick up straight from the grower.",
+    link: "#farm-kit",
+    action: "Explore Farm Kit",
+  },
+  {
+    image: "corn",
+    title: ["Local roots.", "Midwest reach."],
+    text: "What started with a few farms around Wausau now brings growers and customers together across the Midwest.",
+    link: "#history",
+    action: "Our history",
+  },
+];
+const steps = [
+  [
+    "Find a farm",
+    "Search for growers nearby and see what each farm has ready for pickup.",
+    "location-dot",
+  ],
+  [
+    "Order online",
+    "Choose your produce and pay the farm online, even after the farm stand closes.",
+    "basket-shopping",
+  ],
+  [
+    "Pick up at the farm",
+    "Choose a pickup time offered by the grower and collect your order in person.",
+    "warehouse",
+  ],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>American Agriculture Corporation</title>
+    <meta
+      name="description"
+      content="Meet American Agriculture Corporation, the Wausau, Wisconsin company behind Farm Kit, an online farmers market serving the Midwest."
+    />
+  </head>
+  <body>
+    <header id="top">
+      <div class="wrap bar">
+        <a class="brand" href="#top">
+          <i class="fa-solid fa-wheat-awn"></i>
+          <span>
+            American Agriculture<small>Corporation</small>
+          </span>
+        </a>
+        <button
+          id="menu"
+          aria-label="Navigation"
+          aria-expanded="false"
+          aria-controls="nav"
+        >
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <nav id="nav">
+          <details>
+            <summary>
+              Our Company <i class="fa-solid fa-chevron-down"></i>
+            </summary>
+            <div>
+              <a href="#company">Who we are</a>
+              <a href="#history">Our history</a>
+            </div>
+          </details>
+          <a href="#work">What We Do</a>
+          <a href="#history">Our History</a>
+          <a class="btn" href="#farm-kit">
+            Farm Kit <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section
+        class="hero"
+        aria-label="Company highlights"
+        aria-roledescription="carousel"
+      >
+        <div aria-live="polite">
+          {slides.map((slide, index) => (
+            <article hidden={index !== 0}>
+              <img
+                src={"/" + slide.image + ".jpg"}
+                alt=""
+                fetchpriority={index === 0 ? "high" : "low"}
+              />
+              <div class="wrap copy">
+                <div class="label">American Agriculture Corporation</div>
+                <h1>
+                  {slide.title[0]}
+                  <br />
+                  {slide.title[1]}
+                </h1>
+                <p>{slide.text}</p>
+                <a class="btn" href={slide.link}>
+                  {slide.action} <i class="fa-solid fa-arrow-right"></i>
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div class="wrap controls">
+          <span id="position">01</span>
+          <progress value="1" max={slides.length} aria-label="Slide"></progress>
+          03
+          <button aria-label="Previous slide">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <button aria-label="Next slide">
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+      <section class="wrap split" id="company">
+        <div>
+          <div class="label">Who we are</div>
+          <h2>From Wausau to the Midwest</h2>
+          <p>
+            In 2014, a teenager in central Wisconsin had a question. Why should
+            buying from a local farm depend on making it to market on Saturday
+            morning?
+          </p>
+          <p>
+            Twelve years later, American Agriculture Corporation still works on
+            that question. Our team builds and operates Farm Kit, an online
+            farmers market where farms set their own hours for pickup.
+          </p>
+          <a class="more" href="#history">
+            Read our history <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+        <img
+          src="/seedlings.jpg"
+          alt="A grower tending young seedlings by hand"
+        />
+      </section>
+      <section id="work">
+        <div class="wrap">
+          <div class="label">What we do</div>
+          <h2 id="farm-kit">How Farm Kit works</h2>
+          <div class="steps">
+            {steps.map(([title, description, icon]) => (
+              <div>
+                <i class={"fa-solid fa-" + icon}></i>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section id="history" class="wrap split">
+        <img
+          loading="lazy"
+          src="/cattle.jpg"
+          alt="Cattle in an evening pasture"
+        />
+        <div>
+          <div class="label">Our history</div>
+          <h2>It started with Farm Kit</h2>
+          <h3>2014 · Wausau, Wisconsin</h3>
+          <p>
+            At 17, Ethan Reimann built Farm Kit as a software project at Reimann
+            Labs LLC. His first version let neighbors find local farms and place
+            pickup orders at any hour.
+          </p>
+          <h3>2016 · Farm Kit Corporation</h3>
+          <p>
+            By 19, Ethan was earning a living from Farm Kit. The project became
+            Farm Kit Corporation. Over time, online payments joined pickup
+            orders and the market expanded across Wisconsin.
+          </p>
+          <h3>2026 · American Agriculture Corporation</h3>
+          <p>
+            Today, farms across the Midwest sell directly through Farm Kit.
+            Customers still make the last part of the trip themselves, down the
+            road to a local farm.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <h2>American Agriculture Corporation</h2>
+        <p>Wausau, Wisconsin</p>
+        <hr />© 2026 American Agriculture Corporation
+        <a href="#top" aria-label="Back to top">
+          <i class="fa-solid fa-arrow-up"></i>
+        </a>
+      </div>
+    </footer>
+    <script>
+      const slides = document.querySelectorAll("article");
+      let current = 0;
+      document.querySelectorAll(".controls button").forEach((button, i) => {
+        button.addEventListener("click", () => {
+          slides[current].hidden = true;
+          current = (current + (i ? 1 : -1) + slides.length) % slides.length;
+          slides[current].hidden = false;
+          document.querySelector("#position")!.textContent = String(
+            current + 1,
+          ).padStart(2, "0");
+          document.querySelector("progress")!.value = current + 1;
+        });
+      });
+      const menu = document.querySelector("#menu")!;
+      const dropdown = document.querySelector("details")!;
+      function closeMenus() {
+        dropdown.open = false;
+        menu.setAttribute("aria-expanded", "false");
+      }
+      document.addEventListener("click", (event) => {
+        const target = event.target as Element;
+        if (menu.contains(target))
+          menu.setAttribute(
+            "aria-expanded",
+            String(menu.getAttribute("aria-expanded") !== "true"),
+          );
+        else if (!target.closest("summary")) closeMenus();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          if (dropdown.open) dropdown.querySelector("summary")!.focus();
+          else if (menu.getAttribute("aria-expanded") === "true") menu.focus();
+          closeMenus();
+        }
+      });
+    </script>
+  </body>
+</html>

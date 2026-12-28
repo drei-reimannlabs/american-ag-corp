@@ -1,0 +1,16 @@
+{
+  "name": "american-ag-corp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/roboto": "^6.0.1",
+    "@fontsource-variable/roboto-slab": "^6.0.1",
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "astro": "^7.5.3"
+  }
+}
