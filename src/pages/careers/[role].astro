@@ -69,12 +69,19 @@ const { job } = Astro.props;
         <blockquote>{job.question}</blockquote>
         <h2>Pay and benefits</h2>
         <p>
-          The posted range is base pay. Employee ownership benefits begin after
-          one year. Our benefits also include health coverage, paid family leave
-          and retirement matching.
+          The base pay range for this role is {job.pay}. Employees qualify for
+          ownership benefits after one year. Our medical plans have a $500
+          individual or $1,000 family deductible, with HSA matching up to $5,000
+          per year.
         </p>
-        <a class="text-link" href="/careers/#benefits">
-          Compare benefits <i class="fa-solid fa-arrow-right"></i>
+        <p>
+          Each parent can take up to a year of paid leave after a birth, once
+          every 24 months. AAC also matches eligible retirement contributions
+          two dollars for every dollar you save.
+        </p>
+        <a class="text-link" href="/careers/benefits/">
+          Review benefits and estimate your match{" "}
+          <i class="fa-solid fa-arrow-right"></i>
         </a>
       </article>
     </div>

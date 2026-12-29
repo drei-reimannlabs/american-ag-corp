@@ -21,6 +21,9 @@ import { jobs, benefits } from "../../data/jobs";
         <a href="#openings" class="btn gold">
           See {jobs.length} open roles <i class="fa-solid fa-arrow-down"></i>
         </a>
+        <a class="see-benefits" href="#benefits">
+          Explore benefits <i class="fa-solid fa-arrow-down"></i>
+        </a>
       </div>
     </section>
     <section class="wrap pad" id="openings">
@@ -57,20 +60,24 @@ import { jobs, benefits } from "../../data/jobs";
     <section id="benefits" class="wash">
       <div class="wrap pad split">
         <div>
-          <h2>Life at AAC</h2>
+          <h2>Pay and benefits</h2>
           <p>
-            We’re a private Wisconsin company. Our employees hold 90% of the
-            business together.
+            What does a year at AAC mean for your family, your savings and your
+            share of the company?
           </p>
-          <a class="text-link" href="/company/#ownership">
-            Ownership & voting <i class="fa-solid fa-arrow-right"></i>
+          <a class="text-link" href="/careers/benefits/">
+            Read the benefits guide <i class="fa-solid fa-arrow-right"></i>
           </a>
           <Photo src="/technician.jpg" alt="" class="staff-photo" />
         </div>
         <div>
-          {benefits.map(([name, body]) => (
+          {benefits.map(([id, name, body]) => (
             <div class="benefit">
-              <h3>{name}</h3>
+              <h3>
+                <a href={"/careers/benefits/#" + id}>
+                  {name} <i class="fa-solid fa-arrow-right"></i>
+                </a>
+              </h3>
               <p>{body}</p>
             </div>
           ))}
@@ -79,3 +86,28 @@ import { jobs, benefits } from "../../data/jobs";
     </section>
   </main>
 </Site>
+<style>
+  .see-benefits {
+    display: block;
+    width: fit-content;
+    margin-top: 24px;
+    font-weight: 650;
+  }
+  .see-benefits i,
+  .benefit i {
+    font-size: 14px;
+    margin-left: 6px;
+  }
+  .see-benefits:hover {
+    color: var(--gold);
+  }
+  .benefit h3 a:hover {
+    color: var(--rust);
+  }
+  @media (min-width: 921px) {
+    #benefits .split > div:first-child {
+      position: sticky;
+      top: 118px;
+    }
+  }
+</style>

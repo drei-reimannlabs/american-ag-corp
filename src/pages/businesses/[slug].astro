@@ -1,4 +1,6 @@
 ---
+import BankCard from "../../components/BankCard.astro";
+import CardProgram from "../../components/CardProgram.astro";
 import Dairy from "../../components/Dairy.astro";
 import GrowthBudget from "../../components/GrowthBudget.astro";
 import Ledger from "../../components/Ledger.astro";
@@ -37,14 +39,9 @@ const products = {
     "Active FarmKit farms can open a line of credit at rates as low as 1.99%. See how a season of draws and repayments changes the balance.",
     "Account activity",
   ],
-  "farmkit-card": [
-    "Skip the 2.9% fee",
-    "Pay on FarmKit with zero transaction fees. Choose debit or credit and preview three card finishes. At other merchants, the card uses Visa or American Express.",
-    "View statement",
-  ],
   "farmkit-growth": [
-    "What will your next acre cost?",
-    "Plan the work, price the equipment and see what remains to finance. Explore grant and loan options for a farm expansion.",
+    "Larger loans for a growing farm",
+    "Finance a new dairy barn, packing line or greenhouse with a FarmKit Growth term loan. Build a budget with our team and see where a grant could reduce your payments.",
     "Project budgets",
   ],
   bestwest: [
@@ -53,15 +50,14 @@ const products = {
     "Trace a lot",
   ],
 };
-const [headline, summary, experience] = products[slug];
+
 const toolLabel = {
-  "farmkit-card": "Compare fees",
   "farmkit-distribution": "Delivery cost",
   "farmkit-capital": "Interest estimate",
-  "farmkit-growth": "Funding gap",
+  "farmkit-growth": "Estimate payments",
   "farmkit-market": null,
   bestwest: null,
-}[slug];
+};
 ---
 
 <Site
@@ -69,155 +65,142 @@ const toolLabel = {
   description={page.intro}
 >
   <main class={"guide " + slug}>
-    <section id="top" class="cover">
-      {slug === "bestwest" && (
-        <Photo
-          src="/cattle.jpg"
-          variant="scene"
-          alt=""
-          loading="eager"
-          fetchpriority="high"
-          class="dairy-hero"
-        />
-      )}
-      <div class="wrap product">
-        <div class="pitch">
-          <h1>
-            <i class={"fa-solid fa-" + icon}></i> {name}
-          </h1>
-          <h2>{headline}</h2>
-          <p>{summary}</p>
-          {slug === "farmkit-card" && (
-            <>
-              <div class="types" role="group" aria-label="Card type">
-                <button
-                  aria-pressed="true"
-                  data-description="Pay directly from available funds."
-                >
-                  Debit
-                </button>
-                <button
-                  aria-pressed="false"
-                  data-description="Use your credit line and repay the balance."
-                >
-                  Credit
-                </button>
-              </div>
-              <small class="type-description" aria-live="polite">
-                Pay directly from available funds.
-              </small>
-            </>
+    {slug === "farmkit-card" || !("steps" in page) ? (
+      <CardProgram />
+    ) : (
+      <>
+        <section id="top" class="cover">
+          {slug === "bestwest" && (
+            <Photo
+              src="/cattle.jpg"
+              variant="scene"
+              alt=""
+              loading="eager"
+              fetchpriority="high"
+              class="dairy-hero"
+            />
           )}
-          <div class="actions">
-            {toolLabel ? (
-              <a class="btn" id="tool-link" href="#planner" hidden>
-                {toolLabel} <i class="fa-solid fa-arrow-down"></i>
-              </a>
-            ) : slug === "bestwest" ? (
-              <a
-                class="btn"
-                href="https://www.target.com/store-locator/find-stores"
+          <div class="wrap product">
+            <div class="pitch">
+              <h1>
+                <i class={"fa-solid fa-" + icon}></i> {name}
+              </h1>
+              <h2>{products[slug][0]}</h2>
+              <p>{products[slug][1]}</p>
+              <div class="actions">
+                {toolLabel[slug] ? (
+                  <a class="btn" id="tool-link" href="#planner" hidden>
+                    {toolLabel[slug]} <i class="fa-solid fa-arrow-down"></i>
+                  </a>
+                ) : slug === "bestwest" ? (
+                  <a
+                    class="btn"
+                    href="https://www.target.com/store-locator/find-stores"
+                  >
+                    Find a Target store{" "}
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                  </a>
+                ) : (
+                  <a class="btn" href="https://farmkit.us">
+                    Shop Wisconsin{" "}
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                  </a>
+                )}
+                <a href="#overview">
+                  How it works <i class="fa-solid fa-arrow-down"></i>
+                </a>
+              </div>
+            </div>
+            {slug !== "bestwest" && (
+              <div
+                class="showcase"
+                id={slug === "farmkit-market" ? "experience" : undefined}
               >
-                Find a Target store{" "}
-                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-              </a>
-            ) : (
-              <a class="btn" href="https://farmkit.us">
-                Shop Wisconsin{" "}
-                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-              </a>
+                <Photo
+                  loading="eager"
+                  class="backdrop"
+                  src={"/" + page.hero + ".jpg"}
+                  alt=""
+                />
+                <Showcase slug={slug} />
+              </div>
             )}
-            <a href="#overview">
-              How it works <i class="fa-solid fa-arrow-down"></i>
-            </a>
           </div>
+        </section>
+        <div class="wrap jump">
+          <a href="#experience">{products[slug][2]}</a>
+          <a href="#overview">Overview</a>
+          <a href="#approach">
+            {
+              {
+                "farmkit-market": "For growers",
+                "farmkit-capital": "Credit options",
+
+                "farmkit-growth": "Seasonal planning",
+                "farmkit-distribution": "Our fleet",
+                bestwest: "Processing",
+              }[slug]
+            }
+          </a>
+          <a href="#questions">FAQs</a>
         </div>
-        {slug !== "bestwest" && (
-          <div
-            class="showcase"
-            id={slug === "farmkit-market" ? "experience" : undefined}
-          >
-            {slug !== "farmkit-card" && (
-              <Photo
-                loading="eager"
-                class="backdrop"
-                src={"/" + page.hero + ".jpg"}
-                alt=""
-              />
-            )}
-            <Showcase slug={slug} />
+        {slug !== "farmkit-market" && (
+          <div class="wash" id="experience">
+            {slug === "farmkit-distribution" && <Dispatch />}
+            {slug === "farmkit-capital" && <Ledger card={false} />}
+
+            {slug === "farmkit-growth" && <GrowthBudget />}
+            {slug === "bestwest" && <Dairy />}
           </div>
         )}
-      </div>
-    </section>
-    <div class="wrap jump">
-      <a href="#experience">{experience}</a>
-      <a href="#overview">Overview</a>
-      <a href="#approach">
-        {
-          {
-            "farmkit-market": "For growers",
-            "farmkit-capital": "Credit options",
-            "farmkit-card": "Fee savings",
-            "farmkit-growth": "Seasonal planning",
-            "farmkit-distribution": "Our fleet",
-            bestwest: "Processing",
-          }[slug]
-        }
-      </a>
-      <a href="#questions">FAQs</a>
-    </div>
-    {slug !== "farmkit-market" && (
-      <div class="wash" id="experience">
-        {slug === "farmkit-distribution" && <Dispatch />}
-        {slug === "farmkit-capital" && <Ledger card={false} />}
-        {slug === "farmkit-card" && <Ledger card />}
-        {slug === "farmkit-growth" && <GrowthBudget />}
-        {slug === "bestwest" && <Dairy />}
-      </div>
-    )}
-    {slug === "farmkit-market" && <FieldNotes slug={slug} />}
-    <section class="wrap split chapter" id="overview">
-      <div>
-        <h2>{page.heading}</h2>
-      </div>
-      <div>
-        {page.steps.map(([title, text], i) => (
-          <div class="step">
-            <span>0{i + 1}</span>
+        {slug === "farmkit-market" && <FieldNotes slug={slug} />}
+        <section class="wrap split chapter" id="overview">
+          <div>
+            <h2>{page.heading}</h2>
+          </div>
+          <div>
+            {page.steps.map(([title, text], i) => (
+              <div class="step">
+                <span>0{i + 1}</span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section class="dark" id="approach">
+          <div class="wrap split feature">
+            <Photo
+              src={"/" + page.photo + ".jpg"}
+              loading="lazy"
+              alt={page.alt}
+            />
             <div>
-              <h3>{title}</h3>
-              <p>{text}</p>
+              <h2>{page.feature}</h2>
+              <p>{page.story}</p>
+              {slug === "bestwest" && (
+                <a
+                  class="btn"
+                  href="https://www.target.com/store-locator/find-stores"
+                >
+                  Find a Target store{" "}
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+              )}
+              {slug === "farmkit-market" && (
+                <a class="btn" href="/for-farms/">
+                  Explore seller tools <i class="fa-solid fa-arrow-right"></i>
+                </a>
+              )}
             </div>
           </div>
-        ))}
-      </div>
-    </section>
-    <section class="dark" id="approach">
-      <div class="wrap split feature">
-        <Photo src={"/" + page.photo + ".jpg"} loading="lazy" alt={page.alt} />
-        <div>
-          <h2>{page.feature}</h2>
-          <p>{page.story}</p>
-          {slug === "bestwest" && (
-            <a
-              class="btn"
-              href="https://www.target.com/store-locator/find-stores"
-            >
-              Find a Target store{" "}
-              <i class="fa-solid fa-arrow-up-right-from-square"></i>
-            </a>
-          )}
-          {slug === "farmkit-market" && (
-            <a class="btn" href="/for-farms/">
-              Explore seller tools <i class="fa-solid fa-arrow-right"></i>
-            </a>
-          )}
-        </div>
-      </div>
-    </section>
-    {slug === "bestwest" && <FieldNotes slug={slug} />}
-    <Planner slug={slug} />
+        </section>
+        {slug === "bestwest" && <FieldNotes slug={slug} />}
+        <Planner slug={slug} />
+      </>
+    )}
     <section class="wrap split chapter" id="questions">
       <div>
         <h2>Questions about {name}</h2>
@@ -241,11 +224,19 @@ const toolLabel = {
           const other = businesses.find((b) => b.slug === key)!;
           return (
             <a href={"/businesses/" + key + "/"}>
-              <Photo
-                alt=""
-                loading="lazy"
-                src={"/" + guides[key].hero + ".jpg"}
-              />
+              {key === "farmkit-card" ? (
+                <div class="card-tile">
+                  <div>
+                    <BankCard />
+                  </div>
+                </div>
+              ) : (
+                <Photo
+                  alt=""
+                  loading="lazy"
+                  src={"/" + guides[key].hero + ".jpg"}
+                />
+              )}
               <h3>
                 {other.name} <i class="fa-solid fa-arrow-right"></i>
               </h3>

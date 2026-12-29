@@ -14,6 +14,11 @@ export const company = [
   ["/newsroom/", "Newsroom", "News and stories from AAC"],
   ["/for-farms/", "For farmers", "Start selling, pickup and financing"],
   ["/help/", "Help center", "Shopping, cards, delivery and farm support"],
+  [
+    "/careers/benefits/",
+    "Employee benefits",
+    "Pay caps, family leave, retirement contributions 401(k) Roth HSA medical insurance and ownership",
+  ],
   ["/privacy/", "Privacy", "Site preferences, storage and data"],
   ["/accessibility/", "Accessibility", "Keyboard controls and reduced motion"],
   [

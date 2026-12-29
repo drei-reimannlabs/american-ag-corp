@@ -134,20 +134,28 @@ export const jobs = [
 ];
 export const benefits = [
   [
-    "Ownership",
-    "Employees share 90% of AAC. Ownership benefits begin after one year of employment.",
-  ],
-  ["Pay", "We publish a range with each role and cap pay for administrators."],
-  [
-    "Family leave",
-    "Each parent can take up to one paid year for the birth of a child, once every 24 months.",
+    "pay",
+    "Pay ranges and caps",
+    "Every job posting lists a base pay range, a worksite and a shift. AAC caps administrative pay, including for company leadership.",
   ],
   [
-    "Medical coverage",
-    "The deductible is $500 for an individual or $1,000 for a family. AAC matches HSA contributions up to $5,000 a year.",
+    "ownership",
+    "Employee ownership",
+    "After one year at AAC, you qualify for ownership benefits. Employees collectively own 90% of the business, across our farms team, offices, distribution network and dairy plants.",
   ],
   [
-    "Retirement",
-    "For every dollar you contribute to your Roth or 401(k) plan, AAC matches two.",
+    "leave",
+    "Paid leave for both parents",
+    "Each parent can take up to one year of paid leave after a birth, once every 24 months. If you both work here, you each have your own leave.",
   ],
-];
+  [
+    "health",
+    "Medical insurance and HSA",
+    "The annual deductible is $500 for individual coverage or $1,000 for family coverage. AAC matches contributions to your health savings account up to $5,000 a year.",
+  ],
+  [
+    "retirement",
+    "Retirement contributions",
+    "For every eligible dollar you put into a Roth or 401(k) account, AAC contributes two. A $100 contribution from your paycheck puts $300 into retirement savings.",
+  ],
+] as const;

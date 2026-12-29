@@ -1,4 +1,14 @@
 ---
+import {
+  tiers,
+  reserve,
+  feeCents,
+  points,
+  deliveryCents,
+  coveredItems,
+  money,
+  type Tier,
+} from "../data/card";
 interface Props {
   card: boolean;
 }
@@ -9,16 +19,16 @@ type Transaction = readonly [
   type: string,
   note: string,
   value: number,
-  delivery?: number,
+  items?: number,
 ];
 const charges: Transaction[] = [
   [
     "Dec 7",
     "Rib River Farm",
     "FarmKit",
-    "Apples, eggs and honey · Order FK-0712 · Includes $7.50 delivery",
-    2825,
-    750,
+    "Apples, eggs and honey · Order FK-0712",
+    2075,
+    3,
   ],
   ["Dec 6", "Hillside Hardware", "Visa", "Garden supplies · Wausau, WI", 4920],
   [
@@ -30,7 +40,7 @@ const charges: Transaction[] = [
   ],
   ["Dec 3", "River Street Cafe", "Amex", "Dining · Wausau, WI", 2350],
   ["Dec 1", "Sunny Acre Dairy", "FarmKit", "Farm pickup · Order FK-0114", 3200],
-] as const;
+];
 const credit: Transaction[] = [
   [
     "Sep 15",
@@ -54,27 +64,63 @@ const credit: Transaction[] = [
     200000,
   ],
   ["Apr 03", "Spring seed", "Draw", "Seed invoice · Lot 162", 600000],
-] as const;
-const records = card ? charges : credit;
-const money = (cents: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
-    cents / 100,
+];
+function statement(tier: Tier) {
+  let savings = 0,
+    earned = 0,
+    total = 0;
+  const records = (card ? charges : credit).map(
+    ([date, title, type, note, amount, items = 0]) => {
+      let value = amount;
+      if (type === "FarmKit") {
+        const free = coveredItems(items, tier);
+        const shipping = (items - free) * deliveryCents;
+        value += shipping;
+        savings += feeCents(amount) + free * deliveryCents;
+        note +=
+          " · FarmKit Payments · " + money(feeCents(amount)) + " saved in fees";
+        if (items)
+          note += free
+            ? " · Free delivery on " + free + " items"
+            : " · " + money(shipping) + " delivery";
+      } else if (card) {
+        const rate = type === "Visa" ? tier.visa : tier.amex;
+        const reward = points(amount, rate);
+        earned += reward;
+        note +=
+          " · " +
+          rate +
+          "× · " +
+          reward +
+          " points (" +
+          money(reward) +
+          " cash back)";
+      }
+      total += value;
+      return { date, title, type, note, amount: money(value), value };
+    },
   );
-const feeSaved = (amount: number, delivery = 0) =>
-  Math.round(((amount - delivery) * 29) / 1000);
-const total = records.reduce((n, r) => n + r[4], 0);
-const saved = charges.reduce(
-  (n, r) => n + (r[2] === "FarmKit" ? feeSaved(r[4], r[5]) : 0),
-  0,
-);
-const csv = [
-  "Date,Description,Type,Reference,Amount (USD)",
-  ...records.map(([date, title, type, note, value]) =>
-    [date + " 2026", title, type, note, (value / 100).toFixed(2)]
-      .map((field) => '"' + field + '"')
-      .join(","),
-  ),
-].join("\r\n");
+  const balances = card
+    ? [money(total), money(savings), earned + " pts"]
+    : [money(total), money(1500000 - total)];
+  const csv = [
+    "Date,Description,Type,Reference,Amount (USD)",
+    ...records.map(({ date, title, type, note, value }) =>
+      [date + " 2026", title, type, note, (value / 100).toFixed(2)]
+        .map((field) => '"' + field.replaceAll('"', '""') + '"')
+        .join(","),
+    ),
+  ].join("\r\n");
+  return {
+    records,
+    balances,
+    exportUrl: "data:text/csv;charset=utf-8," + encodeURIComponent(csv),
+  };
+}
+const sample = statement(reserve);
+const labels = card
+  ? ["Dec 1–7", "Fees saved", "Rewards"]
+  : ["Principal balance", "Available to draw"];
 ---
 
 <section class="wrap ledger">
@@ -82,11 +128,24 @@ const csv = [
     <h2>{card ? "A week with FarmKit Card" : "A year on a credit line"}</h2>
     <p>
       {card
-        ? "See how a sample card statement separates FarmKit purchases from purchases on Visa and American Express. Open a row for the order reference and fees saved."
+        ? "See which network handles each purchase. Switch tiers to compare points and fees on the same five transactions. This example starts with a full delivery allowance and excludes annual fees."
         : "Follow an example $15,000 line through planting, repairs and a harvest payment. The balance tracks principal only. Use the calculator below to estimate interest separately."}
     </p>
+    {card && (
+      <label>
+        Sample tier
+        <select id="statement-tier">
+          {tiers.map((t) => (
+            <option selected={t === reserve}>{t.name}</option>
+          ))}
+        </select>
+      </label>
+    )}
   </div>
-  <div class="statement">
+  <div
+    class="statement"
+    data-samples={card ? JSON.stringify(tiers.map(statement)) : undefined}
+  >
     <div class="record-head">
       <span>
         <i class="fa-solid fa-wheat-awn"></i>{" "}
@@ -94,27 +153,18 @@ const csv = [
       </span>
       <small>Sample activity · 2026</small>
     </div>
-    <div class="balances">
-      {(card
-        ? [
-            ["Week of Dec 1–7", money(total)],
-            ["Fees saved", money(saved)],
-          ]
-        : [
-            ["Principal balance", money(total)],
-            ["Available to draw", money(1500000 - total)],
-          ]
-      ).map(([label, amount]) => (
+    <div class="balances" class:list={{ weekly: card }} aria-live="polite">
+      {labels.map((label, i) => (
         <div>
           <small>{label}</small>
-          <b>{amount}</b>
+          <b>{sample.balances[i]}</b>
         </div>
       ))}
     </div>
     <div class="statement-options">
       <select aria-label="Filter activity">
         <option value="">All activity</option>
-        {[...new Set(records.map((r) => r[2]))].map((label) => (
+        {[...new Set(sample.records.map((r) => r.type))].map((label) => (
           <option>{label}</option>
         ))}
       </select>
@@ -122,47 +172,70 @@ const csv = [
         download={
           card ? "farmkit-card-sample.csv" : "farmkit-capital-sample.csv"
         }
-        href={"data:text/csv;charset=utf-8," + encodeURIComponent(csv)}
+        href={sample.exportUrl}
       >
         <i class="fa-solid fa-download"></i> Export all · CSV
       </a>
     </div>
-    {records.map(([date, title, type, note, value, delivery]) => (
+    {sample.records.map(({ date, title, type, note, amount }) => (
       <details data-type={type}>
         <summary>
           <small>{date}</small>
           <span>{title}</span>
-          <small>{type}</small>
-          <b>{money(value)}</b>
+          <small>{type === "FarmKit" ? "FarmKit Payments" : type}</small>
+          <b>{amount}</b>
           <i class="fa-solid fa-plus"></i>
         </summary>
-        <p>
-          {note}
-          {card &&
-            (type === "FarmKit"
-              ? " · " +
-                money(feeSaved(value, delivery)) +
-                " saved in FarmKit fees"
-              : " · Outside FarmKit")}
-        </p>
+        <p>{note}</p>
       </details>
     ))}
   </div>
 </section>
-<script>
-  document.addEventListener("astro:page-load", () => {
-    const select =
-      document.querySelector<HTMLSelectElement>(".statement select");
-    if (!select) return;
-    function filter() {
-      document
-        .querySelectorAll<HTMLDetailsElement>(".statement details")
-        .forEach(
-          (d) =>
-            (d.hidden = !!select?.value && d.dataset.type !== select.value),
-        );
+<style>
+  .balances.weekly {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .balances.weekly b {
+    font-size: clamp(18px, 1.8vw, 32px);
+  }
+  @media (max-width: 480px) {
+    .balances.weekly b {
+      font-size: 16px;
     }
+    .balances.weekly small {
+      font-size: 12px;
+    }
+  }
+</style>
+<script>
+  import { settleValue } from "../motion";
+  document.addEventListener("astro:page-load", () => {
+    const statement = document.querySelector<HTMLElement>(".statement");
+    if (!statement) return;
+    const select = statement.querySelector("select")!;
+    const rows = statement.querySelectorAll("details");
+    const filter = () =>
+      rows.forEach(
+        (d) => (d.hidden = !!select.value && d.dataset.type !== select.value),
+      );
     select.addEventListener("change", filter);
     filter();
+    const chooser =
+      document.querySelector<HTMLSelectElement>("#statement-tier");
+    if (!chooser) return;
+    const samples = JSON.parse(statement.dataset.samples!);
+    const update = () => {
+      const sample = samples[chooser.selectedIndex];
+      statement
+        .querySelectorAll(".balances b")
+        .forEach((el, i) => settleValue(el, sample.balances[i]));
+      rows.forEach((row, i) => {
+        settleValue(row.querySelector("b")!, sample.records[i].amount);
+        row.querySelector("p")!.textContent = sample.records[i].note;
+      });
+      statement.querySelector("a")!.href = sample.exportUrl;
+    };
+    chooser.addEventListener("change", update);
+    update();
   });
 </script>

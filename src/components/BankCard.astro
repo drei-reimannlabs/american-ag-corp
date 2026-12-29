@@ -1,160 +1,267 @@
 ---
-import { getImage } from "astro:assets";
-import evergreen from "../photos/pasture.jpg";
-import harvest from "../photos/wheat.jpg";
-import dusk from "../photos/fields.jpg";
-const [green, gold, blue] = await Promise.all(
-  [evergreen, harvest, dusk].map(async (src) => {
-    const image = await getImage({
-      src,
-      width: 800,
-      format: "webp",
-      quality: 82,
-    });
-    return "url(" + image.src + ")";
-  }),
-);
-const { mini = false } = Astro.props;
+import "@fortawesome/fontawesome-free/css/brands.css";
+import { reserve, type Tier } from "../data/card";
+interface Props {
+  tier?: Tier;
+}
+const { tier = reserve } = Astro.props;
 ---
 
-<div
-  style={{ "--art-green": green, "--art-gold": gold, "--art-blue": blue }}
-  class:list={["plastic", { mini }]}
->
+<div class="metal" data-metal={tier.name} aria-hidden="true">
   <div class="face front">
-    <span class="word">
-      <i class="fa-solid fa-wheat-awn"></i> FarmKit
-    </span>
-    <b data-type>Debit</b>
-    <span class="chip"></span>
-    <i class="fa-solid fa-wifi"></i>
-    <span class="edition">Evergreen</span>
-    <small>•••• &nbsp; 2014</small>
-  </div>
-  {!mini && (
-    <div class="face reverse">
-      <div class="stripe"></div>
-      <span class="word">FarmKit</span>
-      <span class="networks">Visa &nbsp; / &nbsp; American Express</span>
-      <small>American Agriculture Corporation &nbsp; · &nbsp; Wausau, WI</small>
+    <span class="issuer">FarmKit</span>
+    <span class="level">{tier.name}</span>
+    <div class="contact">
+      <span class="chip"></span>
+      <i class="fa-solid fa-wifi"></i>
     </div>
-  )}
+    <i class="stamp fa-solid fa-wheat-awn"></i>
+    <span class="holder">Alex Morgan</span>
+    <span class="kind" data-type>
+      Debit
+    </span>
+  </div>
+  <div class="face reverse">
+    <span class="stripe"></span>
+    <span class="serial">•••• &nbsp; •••• &nbsp; •••• &nbsp; 2014</span>
+    <span class="networks">
+      <i class="fa-brands fa-cc-visa"></i>
+      <i class="fa-brands fa-cc-amex"></i>
+    </span>
+    <span class="pay">
+      <i class="fa-solid fa-wheat-awn"></i> FarmKit Payments
+    </span>
+    <small>American Agriculture Corporation &nbsp; / &nbsp; Wausau, WI</small>
+  </div>
 </div>
 <style>
-  .plastic {
+  .metal {
+    --brushed: linear-gradient(
+      116deg,
+      #17181c,
+      #45464b 27%,
+      #27282c 46%,
+      #121317 79%,
+      #25262a
+    );
+    --print: #efddbb;
+    --engrave: linear-gradient(
+      130deg,
+      #756749,
+      #f9ebce 28%,
+      #baa073 54%,
+      #fff5da 74%,
+      #918264
+    );
+    --cut: #a99e89;
+    aspect-ratio: 85.6 / 53.98;
     width: 100%;
-    aspect-ratio: 1.586;
     position: relative;
-    transform-style: preserve-3d;
-    transition: transform 0.75s cubic-bezier(0.22, 0.74, 0.21, 1);
     container-type: inline-size;
-    color: white;
-    font: 500 1rem var(--sans);
-    letter-spacing: 0;
+    transform-style: preserve-3d;
+  }
+  .metal[data-metal="Harvest"] {
+    --brushed: linear-gradient(
+      115deg,
+      #b09062,
+      #f5deb7 28%,
+      #d9bd89 50%,
+      #b7935f 82%,
+      #debc8a
+    );
+    --print: #342813;
+    --engrave: linear-gradient(
+      135deg,
+      #614720,
+      #a58a59 28%,
+      #463115 55%,
+      #866539 80%,
+      #45321b
+    );
+    --cut: #816239;
+  }
+  .metal[data-metal="Lavender"] {
+    --brushed: linear-gradient(
+      112deg,
+      #9990b1,
+      #e0d9ef 29%,
+      #c6bbdc 47%,
+      #a196ba 78%,
+      #c5bad7
+    );
+    --print: #292139;
+    --engrave: linear-gradient(
+      130deg,
+      #36314b,
+      #8b7e9f 28%,
+      #433a5c 55%,
+      #6a6080 83%,
+      #3a314e
+    );
+    --cut: #746888;
   }
   .face {
     position: absolute;
     inset: 0;
-    border-radius: 5cqw;
-    backface-visibility: hidden;
-    background:
-      linear-gradient(125deg, #123d34ec, #0b544585 65%, #082b20be),
-      var(--art-green) center/cover;
-    box-shadow:
-      inset 0 0 0 1px #ffffff66,
-      0 8px 12px #1a241922,
-      0 32px 38px -15px #17271266;
     overflow: hidden;
-  }
-  :global([data-finish="Harvest"]) .front {
+    border-radius: 4.2cqw;
+    backface-visibility: hidden;
+    color: var(--print);
     background:
-      linear-gradient(130deg, #4f1c09ed, #b446194f, #57210db3),
-      var(--art-gold) center/cover;
-  }
-  :global([data-finish="Dusk"]) .front {
-    background:
-      linear-gradient(120deg, #101632ea, #26335066, #131c3fbf),
-      var(--art-blue) center/cover;
+      repeating-linear-gradient(
+        0deg,
+        #ffffff08 0px,
+        transparent 0.65px,
+        #0000000d 1.4px,
+        transparent 2px
+      ),
+      linear-gradient(110deg, transparent 32%, #ffffff1a 49%, transparent 65%)
+        var(--light, 50%) 0/250% 100%,
+      var(--brushed);
+    box-shadow:
+      inset 0 0 0 0.12cqw #fff6,
+      inset 0 0.2cqw 0.2cqw #fff4,
+      0 0.18cqw 0 var(--cut),
+      0 0.44cqw 0 #2b261e,
+      0 1.35cqw 1.35cqw -1cqw #17151285,
+      0 5cqw 6cqw -2.3cqw #1c1a1c60;
+    font: 560 3cqw/1 var(--sans);
+    text-align: left;
+    text-shadow:
+      0 0.11cqw 0.1cqw #ffffff30,
+      0 -0.12cqw 0.12cqw #0003;
   }
   .face > * {
     position: absolute;
   }
-  .word {
-    left: 7%;
+  .issuer {
     top: 9%;
-    font: 7cqw var(--serif);
-    letter-spacing: -0.05em;
+    left: 6%;
+    font: 6.6cqw/1 var(--serif);
+    letter-spacing: -0.056em;
   }
-  .word i {
-    font-size: 5.7cqw;
-    color: var(--gold);
-  }
-  b {
-    right: 7%;
-    top: 13%;
-    font-size: 3.1cqw;
+  .level,
+  .kind,
+  .holder {
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    letter-spacing: 0.13em;
+  }
+  .level {
+    top: 13.8%;
+    right: 6%;
+    font-weight: 700;
+    font-size: 2.65cqw;
+  }
+  .kind,
+  .holder {
+    bottom: 10%;
+    font:
+      500 2.85cqw/1 "Courier New",
+      monospace;
+    letter-spacing: 0.115em;
+  }
+  .kind {
+    right: 6%;
+    font: 650 2.15cqw var(--sans);
+  }
+  .holder {
+    left: 6%;
+  }
+  .contact {
+    left: 8%;
+    top: 39%;
+    display: flex;
+    align-items: center;
+    gap: 2.5cqw;
+  }
+  .contact i {
+    transform: rotate(90deg);
+    font-size: 4.7cqw;
   }
   .chip {
-    width: 14%;
-    height: 17%;
-    left: 8%;
-    top: 45%;
-    border-radius: 2cqw;
-    background: linear-gradient(130deg, #c89543, #ffedb9 45%, #ad7939);
-    border: 1px solid #fdde96;
-    display: grid;
-    place-items: center;
-  }
-  .chip:after {
-    content: "";
-    width: 46%;
-    height: 68%;
-    border: 1px solid #95712f;
-    border-radius: 1cqw;
+    position: relative;
+    width: 14.6cqw;
+    height: 11.4cqw;
+    border-radius: 2.3cqw;
+    border: 0.25cqw solid #2c2b20aa;
     box-shadow:
-      -5cqw 0 0 -2.5cqw #956e28,
-      5cqw 0 0 -2.5cqw #956e28;
+      inset 0 0 0.6cqw #39281499,
+      0 0.1cqw 0.2cqw #fff7;
+    background:
+      linear-gradient(
+        90deg,
+        transparent 27%,
+        #4d401c 27% 28.4%,
+        transparent 28.4% 71.6%,
+        #4d401c 71.6% 73%,
+        transparent 73%
+      ),
+      linear-gradient(
+        0deg,
+        transparent 31%,
+        #4d401c 31% 32.5%,
+        transparent 32.5% 67.5%,
+        #4d401c 67.5% 69%,
+        transparent 69%
+      ),
+      linear-gradient(
+        122deg,
+        #ac8b50,
+        #ffedb9 24%,
+        #cbb074 56%,
+        #fcde98 84%,
+        #b6995c
+      );
   }
-  .fa-wifi {
-    left: 24%;
-    top: 49%;
-    font-size: 6cqw;
-    transform: rotate(90deg);
+  .chip:before {
+    content: "";
+    position: absolute;
+    inset: 17% 27%;
+    border: 0.18cqw solid #594623;
+    border-radius: 1.4cqw;
+    background: linear-gradient(122deg, #f8e8bd, #ccad73 76%, #dbc893);
   }
-  .edition {
-    left: 7%;
-    bottom: 10%;
-    font: italic 5cqw var(--serif);
-  }
-  small {
+  .stamp {
     right: 7%;
-    bottom: 11%;
-    font-size: 4cqw;
-    letter-spacing: 0.08em;
+    top: 33%;
+    font-size: 21cqw;
+    background: var(--engrave);
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 0.2cqw 0.05cqw #ffffff30)
+      drop-shadow(0 -0.17cqw 0.08cqw #0006);
   }
   .reverse {
     transform: rotateY(180deg);
-    background: #122f2a;
   }
   .stripe {
+    top: 10%;
     width: 100%;
     height: 21%;
-    top: 12%;
-    background: #081411;
+    background: #101012;
   }
-  .reverse .word {
-    top: 42%;
-  }
-  .reverse small {
-    left: 7%;
-    font-size: 2.7cqw;
+  .serial {
+    left: 6%;
+    top: 44%;
+    font: 3.6cqw monospace;
+    letter-spacing: 0.1em;
   }
   .networks {
-    left: 7%;
-    top: 61%;
+    bottom: 9%;
+    right: 6%;
+    display: flex;
+    gap: 2cqw;
+    font-size: 8.5cqw;
+  }
+  .pay {
+    bottom: 20%;
+    left: 6%;
     font-weight: 700;
-    font-size: 4cqw;
+  }
+  .reverse small {
+    left: 6%;
+    bottom: 10%;
+    font-size: 1.95cqw;
   }
 </style>

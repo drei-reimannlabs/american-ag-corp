@@ -4,41 +4,13 @@ import Site from "../layouts/Site.astro";
 import { articles, newsDate } from "../data/news";
 import { businesses } from "../businesses";
 import { guides } from "../guides";
-const stories = [
-  [
-    "fields",
-    "FarmKit Market",
-    "A farmers market",
-    "that never closes.",
-    "From our home in Wisconsin, we help farms in all 50 states sell directly to the people they feed.",
-    "Explore the market",
-    "/businesses/farmkit-market/",
-  ],
-  [
-    "harvest",
-    "FarmKit Distribution",
-    "Picked on Monday.",
-    "Home by Thursday.",
-    "Midwest growers choose when we collect their orders. Our electric fleet takes it from there.",
-    "Follow a delivery",
-    "/businesses/farmkit-distribution/",
-  ],
-  [
-    "cattle",
-    "BestWest Dairy",
-    "Midwest milk,",
-    "from farm to fridge.",
-    "FarmKit farms supply the milk. Our solar-powered plants in Wisconsin and Michigan turn it into BestWest dairy.",
-    "Discover BestWest",
-    "/businesses/bestwest/",
-  ],
-];
+import BankCard from "../components/BankCard.astro";
 const descriptions = [
   "Sell directly to customers or shop by farm.",
   "Schedule collections and deliver across the Midwest.",
   "Bridge the gap between planting and the first sale.",
-  "Skip the 2.9% fee on FarmKit purchases.",
-  "Price an expansion and compare funding options.",
+  "Earn cash back and skip FarmKit transaction fees.",
+  "Plan an expansion with large loans and grants.",
   "Find dairy from FarmKit farms at Target.",
 ];
 const lead = articles[0];
@@ -49,56 +21,24 @@ const lead = articles[0];
   description="Based in Wausau since 2014. Explore FarmKit Market, delivery across the Midwest, funding for farmers and BestWest dairy."
 >
   <main id="top">
-    <section
-      class="hero"
-      aria-label="Featured businesses"
-      aria-roledescription="carousel"
-    >
-      {stories.map(([image], i) => (
-        <Photo
-          variant="scene"
-          loading="eager"
-          class:list={["scene", { active: i === 0 }]}
-          src={"/" + image + ".jpg"}
-          fetchpriority={i ? "low" : "high"}
-          alt=""
-        />
-      ))}
-      <div class="wrap stage" aria-live="polite">
-        {stories.map(([, , first, last, copy, action, url], i) => (
-          <div class="slide" hidden={i !== 0}>
-            <h1>
-              {first}
-              <br />
-              {last}
-            </h1>
-            <p>{copy}</p>
-            <a class="btn gold" href={url}>
-              {action}
-              <i class="fa-solid fa-arrow-right"></i>
-            </a>
-          </div>
-        ))}
-      </div>
-      <div class="wrap rail">
-        <div class="chapters">
-          {stories.map(([, label], i) => (
-            <button aria-pressed={i === 0}>
-              <span aria-hidden="true" data-name={label}>
-                0{i + 1}
-              </span>
-              {label}
-            </button>
-          ))}
-        </div>
-        <div class="controls">
-          <button class="circle" aria-label="Previous story">
-            <i class="fa-solid fa-arrow-left"></i>
-          </button>
-          <button class="circle" aria-label="Next story">
-            <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </div>
+    <section class="hero">
+      <Photo
+        variant="scene"
+        loading="eager"
+        class="scene"
+        src="/fields.jpg"
+        fetchpriority="high"
+        alt=""
+      />
+      <div class="wrap stage">
+        <h1>
+          A farmers market
+          <br />
+          that never closes.
+        </h1>
+        <a class="btn gold" href="#work">
+          Explore our businesses <i class="fa-solid fa-arrow-down"></i>
+        </a>
       </div>
     </section>
     <aside class="wrap bulletin">
@@ -130,15 +70,25 @@ const lead = articles[0];
           ))}
         </div>
       </div>
-      <div class="preview-image">
-        {businesses.map(({ slug }, index) => (
-          <Photo
-            class:list={{ selected: index === 0 }}
-            src={"/" + (index === 0 ? "tomatoes" : guides[slug].hero) + ".jpg"}
-            loading="lazy"
-            alt=""
-          />
-        ))}
+      <div class="preview-image" aria-hidden="true">
+        {businesses.map(({ slug }, index) =>
+          slug === "farmkit-card" ? (
+            <div class="card-tile">
+              <div>
+                <BankCard />
+              </div>
+            </div>
+          ) : (
+            <Photo
+              class:list={{ selected: index === 0 }}
+              src={
+                "/" + (index === 0 ? "tomatoes" : guides[slug].hero) + ".jpg"
+              }
+              loading="lazy"
+              alt=""
+            />
+          ),
+        )}
       </div>
     </section>
     <section class="dark roots" id="company">
@@ -186,53 +136,7 @@ const lead = articles[0];
   </main>
   <script>
     document.addEventListener("astro:page-load", () => {
-      const slides = document.querySelectorAll<HTMLElement>(".slide");
-      if (!slides.length) return;
-      const buttons =
-        document.querySelectorAll<HTMLButtonElement>(".chapters button");
-      const scenes = document.querySelectorAll(".scene");
-      let active = 0;
-      function show(index: number) {
-        active = (index + slides.length) % slides.length;
-        slides.forEach((slide, i) => {
-          slide.hidden = i !== active;
-          scenes[i].classList.toggle("active", i === active);
-          buttons[i].setAttribute("aria-pressed", String(i === active));
-        });
-      }
-      buttons.forEach((b, i) => {
-        b.addEventListener("click", () => show(i));
-        b.addEventListener("keydown", (e) => {
-          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-          e.preventDefault();
-          show(i + (e.key === "ArrowRight" ? 1 : -1));
-          buttons[active].focus();
-        });
-      });
-      document
-        .querySelectorAll(".controls button")
-        .forEach((b, i) =>
-          b.addEventListener("click", () => show(active + (i ? 1 : -1))),
-        );
-      const hero = document.querySelector<HTMLElement>(".hero")!;
-      let start: Touch | undefined;
-      hero.addEventListener(
-        "touchstart",
-        (e) => {
-          start = e.touches[0];
-        },
-        { passive: true },
-      );
-      hero.addEventListener("touchend", (e) => {
-        if (!start) return;
-        const dx = e.changedTouches[0].clientX - start.clientX;
-        if (
-          Math.abs(dx) >
-          Math.max(70, Math.abs(e.changedTouches[0].clientY - start.clientY))
-        )
-          show(active - Math.sign(dx));
-      });
-      const previews = document.querySelectorAll(".preview-image img");
+      const previews = document.querySelectorAll(".preview-image > *");
       document.querySelectorAll(".learn").forEach((a, i) => {
         const activate = () =>
           previews.forEach((pic, j) =>

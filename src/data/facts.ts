@@ -24,7 +24,7 @@ export const facts = [
   ],
   [
     "Financial services",
-    "FarmKit Capital offers credit lines to active farms at rates as low as 1.99%. FarmKit Growth provides grants, loans and project planning. FarmKit Card waives the standard 2.9% FarmKit transaction fee for both debit and credit customers.",
+    "FarmKit Capital offers credit lines to active farms at rates as low as 1.99%. FarmKit Growth provides large term loans, grants and project planning. FarmKit Card skips the 2.9% fee on FarmKit Payments and earns cash back points on Visa and American Express.",
   ],
   [
     "BestWest",

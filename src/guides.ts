@@ -1,3 +1,4 @@
+import { tiers } from "./data/card";
 import type { businesses } from "./businesses";
 export type Slug = (typeof businesses)[number]["slug"];
 type Guide = {
@@ -12,7 +13,10 @@ type Guide = {
   questions: [string, string][];
   related: Slug[];
 };
-export const guides: Record<Slug, Guide> = {
+type CardGuide = Pick<Guide, "hero" | "intro" | "questions" | "related">;
+export const guides: Record<Exclude<Slug, "farmkit-card">, Guide> & {
+  "farmkit-card": CardGuide;
+} = {
   "farmkit-market": {
     hero: "market",
     intro:
@@ -48,7 +52,7 @@ export const guides: Record<Slug, Guide> = {
       ],
       [
         "What fees should I plan for?",
-        "FarmKit Card purchases carry no FarmKit transaction fee. Other cards carry a 2.9% fee. Midwest delivery adds $2.50 for each product delivered.",
+        "FarmKit Card purchases carry no FarmKit transaction fee. Other cards carry a 2.9% fee. Midwest delivery is $2.50 per item. FarmKit Card Reserve includes the first ten delivered items each month.",
       ],
     ],
     related: ["farmkit-distribution", "farmkit-card"],
@@ -88,7 +92,7 @@ export const guides: Record<Slug, Guide> = {
       ],
       [
         "Will a longer route cost more?",
-        "No. The fee depends on the number of products, so the same basket costs the same to deliver anywhere within the Midwest network.",
+        "No. Each item costs $2.50 to deliver anywhere in our Midwest network. Pay with FarmKit Card Reserve for free delivery on up to ten items per month.",
       ],
     ],
     related: ["farmkit-market", "farmkit-growth"],
@@ -116,7 +120,7 @@ export const guides: Record<Slug, Guide> = {
     ],
     feature: "One season or a new building?",
     story:
-      "A credit line can cover a short wait between a supplier invoice and a harvest payment. A new packing shed may take several seasons to earn back its cost. FarmKit Growth offers planning, grants and larger loans for that kind of expansion.",
+      "A credit line can cover a short wait between a supplier invoice and a harvest payment. A new packing shed may take several seasons to earn back its cost. FarmKit Growth offers planning, grants and larger term loans for that kind of expansion.",
     questions: [
       [
         "Who is Capital for?",
@@ -136,39 +140,47 @@ export const guides: Record<Slug, Guide> = {
   "farmkit-card": {
     hero: "payment",
     intro:
-      "One card for farms and shoppers. Pay on FarmKit without a transaction fee and use Visa or American Express at other merchants.",
-    heading: "Two ways to pay. One FarmKit fee policy.",
-    photo: "market",
-    alt: "Bunches of carrots on a market table",
-    steps: [
-      [
-        "Choose debit or credit",
-        "Debit draws on available funds. Credit lets you make purchases against a credit line and repay the balance. Both versions get the same FarmKit transaction fee benefit.",
-      ],
-      [
-        "At FarmKit checkout",
-        "Pay with either FarmKit Card to avoid the standard 2.9% transaction fee. On a $100 purchase, that leaves $2.90 in your budget. Delivery charges are separate.",
-      ],
-      [
-        "At other merchants",
-        "Outside FarmKit the card uses Visa or American Express, depending on the spending category. The FarmKit transaction fee benefit applies to purchases on FarmKit platforms.",
-      ],
-    ],
-    feature: "A market basket or a farm purchase",
-    story:
-      "A family paying $60 for produce saves $1.74 in FarmKit transaction fees. A farm making a $500 purchase on the platform saves $14.50. The same percentage applies to both, whether the cardholder uses debit or credit.",
+      "Compare Harvest, Lavender and Reserve. Pay through FarmKit Payments, earn cash back on Visa and American Express and explore Reserve delivery benefits.",
     questions: [
       [
-        "Is the card only for sellers?",
-        "Both farms and customers can use FarmKit Card. Both can choose a debit or credit version.",
+        "Who can get a FarmKit Card?",
+        "Farms and shoppers can choose a metal debit or credit card in any tier. Debit draws on available funds. Credit uses a line of credit you repay later. Both earn the same rewards within a tier.",
       ],
       [
         "Does the card cover delivery?",
-        "The card removes the FarmKit transaction fee. FarmKit Distribution still charges $2.50 per delivered product.",
+        "Reserve covers delivery on up to ten items each calendar month within FarmKit Distribution’s Midwest network. Multiple orders count toward the same ten items. After that, delivery is $2.50 per item. Unused items don’t carry over. Harvest and Lavender pay the standard rate.",
       ],
       [
-        "Does zero transaction fee mean zero interest?",
-        "The fee applies at checkout. Interest on a credit balance is a separate cost governed by your card agreement.",
+        "How does the card choose a payment network?",
+        "FarmKit Payments handles purchases on FarmKit. Elsewhere, the merchant’s category determines the network. American Express handles dining and travel. Visa handles other purchases, including groceries, fuel and farm supplies.",
+      ],
+      [
+        "How do I earn cash back points?",
+        tiers
+          .map(
+            (t) =>
+              t.name +
+              " earns " +
+              t.visa +
+              "× on Visa and " +
+              t.amex +
+              "× on American Express.",
+          )
+          .join(" ") +
+          " Redeem 100 points for $1 cash back. FarmKit Payments purchases skip the 2.9% transaction fee and earn no points.",
+      ],
+      [
+        "What does each tier cost?",
+        tiers
+          .map(
+            (t) =>
+              t.name +
+              (t.annual
+                ? " costs $" + t.annual + " a year."
+                : " has no annual fee."),
+          )
+          .join(" ") +
+          " Paid tiers increase the points earned on both outside networks. Interest on a credit balance is separate from the annual fee.",
       ],
     ],
     related: ["farmkit-market", "farmkit-capital"],
@@ -176,8 +188,8 @@ export const guides: Record<Slug, Guide> = {
   "farmkit-growth": {
     hero: "seedlings",
     intro:
-      "Plan a farm expansion, explore grants and compare large-scale loans against the income your project could bring in.",
-    heading: "What would another acre take?",
+      "FarmKit Growth makes large term loans for buildings and equipment, offers grants and helps farms plan expansions.",
+    heading: "From a construction quote to a term loan",
     photo: "fields",
     alt: "Long rows of farmland at sunset",
     steps: [
@@ -190,8 +202,8 @@ export const guides: Record<Slug, Guide> = {
         "Growth planning covers more than the equipment price. For a walk-in cooler, include site work, electrical upgrades and installation. Estimate ongoing electricity, maintenance and extra packing hours separately.",
       ],
       [
-        "Choose a funding mix",
-        "Explore grants for the project and large-scale loans for the remaining cost. Keep a version of your budget without grant support so you can see what depends on an award.",
+        "Size the loan",
+        "FarmKit Growth lends for larger projects that take years to pay for themselves. Subtract your cash contribution and any grant already awarded. Compare the remaining principal across loan terms. A longer term can lower each payment while increasing total interest.",
       ],
     ],
     feature: "Plan for the first slow season",
@@ -201,6 +213,14 @@ export const guides: Record<Slug, Guide> = {
       [
         "What does FarmKit Growth offer?",
         "Farms can use growth planning services, pursue grants and explore large-scale loans for expansion.",
+      ],
+      [
+        "Do I need a grant to apply for a large loan?",
+        "No. You can pursue a term loan on its own. For example, a farm can use $250,000 in cash and a $1 million loan to build a $1.25 million barn. A grant, if awarded, could reduce the principal.",
+      ],
+      [
+        "What happens in a loan review?",
+        "Bring construction or equipment quotes, a project timeline and records of seasonal income and expenses. Our team reviews how the farm would cover payments while the work is underway and after the expansion opens.",
       ],
       [
         "How is Growth different from Capital?",

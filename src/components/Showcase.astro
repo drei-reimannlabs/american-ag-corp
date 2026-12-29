@@ -1,6 +1,6 @@
 ---
 import Market from "./Market.astro";
-import BankCard from "./BankCard.astro";
+
 import type { Slug } from "../guides";
 interface Props {
   slug: Slug;
@@ -8,23 +8,6 @@ interface Props {
 const { slug } = Astro.props;
 ---
 
-{slug === "farmkit-card" && (
-  <div class="wallet" data-finish="Evergreen">
-    <button class="flip" aria-pressed="false">
-      <span class="sr-only">Turn card over</span>
-      <BankCard />
-    </button>
-    <div class="finishes" role="group" aria-label="Card finish">
-      {["Evergreen", "Harvest", "Dusk"].map((name, i) => (
-        <button aria-pressed={i === 0} aria-label={name} title={name}></button>
-      ))}
-      <span>Evergreen</span>
-      <button class="turn">
-        <i class="fa-solid fa-rotate"></i> Flip
-      </button>
-    </div>
-  </div>
-)}
 {slug === "farmkit-market" && <Market />}
 {slug === "farmkit-distribution" && (
   <div class="ticket paper">
@@ -110,46 +93,6 @@ const { slug } = Astro.props;
 <script>
   import { settleValue } from "../motion";
   document.addEventListener("astro:page-load", () => {
-    const wallet = document.querySelector<HTMLElement>(".wallet");
-    if (wallet) {
-      const flip = wallet.querySelector<HTMLButtonElement>(".flip")!;
-      flip.addEventListener("click", () =>
-        flip.setAttribute(
-          "aria-pressed",
-          String(flip.getAttribute("aria-pressed") !== "true"),
-        ),
-      );
-      wallet
-        .querySelector(".turn")!
-        .addEventListener("click", () => flip.click());
-      const finishes = wallet.querySelectorAll(
-        ".finishes button[aria-pressed]",
-      );
-      finishes.forEach((button) =>
-        button.addEventListener("click", () => {
-          finishes.forEach((b) =>
-            b.setAttribute("aria-pressed", String(b === button)),
-          );
-          wallet.dataset.finish = button.getAttribute("aria-label")!;
-          wallet.querySelector(".edition")!.textContent = wallet.dataset.finish;
-          wallet.querySelector(".finishes span")!.textContent =
-            wallet.dataset.finish;
-          flip.setAttribute("aria-pressed", "false");
-        }),
-      );
-      const options = document.querySelectorAll<HTMLElement>(".types button");
-      options.forEach((button) =>
-        button.addEventListener("click", () => {
-          options.forEach((b) =>
-            b.setAttribute("aria-pressed", String(b === button)),
-          );
-          wallet.querySelector("[data-type]")!.textContent = button.textContent;
-          document.querySelector(".type-description")!.textContent =
-            button.dataset.description!;
-          flip.setAttribute("aria-pressed", "false");
-        }),
-      );
-    }
     const principal = document.querySelector<HTMLInputElement>("#borrowing");
     if (principal) {
       const compare = () => {

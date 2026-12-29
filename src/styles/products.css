@@ -450,6 +450,7 @@ button:disabled {
   }
   .project-switch {
     display: flex;
+    flex-wrap: wrap;
     gap: 20px;
   }
 }
@@ -621,57 +622,12 @@ button:disabled {
   }
 }
 /* Product-specific display and controls */
-.farmkit-card .cover {
-  background: #0c332a;
-  color: #f9f4e4;
-}
-.farmkit-card .pitch h1 {
-  color: var(--gold);
-}
-.farmkit-card .pitch h2 {
-  color: inherit;
-  font-size: clamp(54px, 6vw, 100px);
-}
-.farmkit-card .types {
-  background: #24473e;
-}
-.farmkit-card .types button[aria-pressed="true"] {
-  color: var(--green);
-}
-.farmkit-card .type-description {
-  display: block;
-  min-height: 40px;
-}
-.farmkit-card .pitch .btn,
 .bestwest .pitch .btn {
   background: var(--gold);
   color: var(--ink);
 }
-.farmkit-card .pitch .btn:hover,
 .bestwest .pitch .btn:hover {
   background: white;
-}
-.farmkit-card .showcase {
-  background: none;
-}
-.farmkit-card .showcase:before {
-  display: none;
-}
-.farmkit-card .wallet {
-  width: 82%;
-}
-.finishes .turn {
-  background: transparent;
-  border: 1px solid #fff7;
-}
-.farmkit-card .finishes button[aria-pressed="true"] {
-  outline-color: white;
-}
-.farmkit-card .finishes button:not(.turn) {
-  border: 1px solid #fff7;
-}
-.finishes button:first-child {
-  background: #538760;
 }
 .farmkit-capital .season .principal {
   display: flex;
@@ -740,12 +696,6 @@ button:disabled {
   color: var(--rust);
 }
 @media (max-width: 920px) {
-  .farmkit-card .pitch h2 {
-    font-size: clamp(46px, 8.5vw, 66px);
-  }
-  .farmkit-card .product {
-    gap: 0;
-  }
   .bestwest .cover:after {
     background: linear-gradient(90deg, #0e2439da, #1428364d);
   }
@@ -767,13 +717,49 @@ button:disabled {
   .dairy-hero {
     object-position: 18% 50%;
   }
-  .farmkit-card .wallet {
-    width: 92%;
-  }
-  .farmkit-card .showcase {
-    padding-top: 24px;
-  }
-  .farmkit-card .pitch .actions {
-    margin-top: 10px;
-  }
+}
+
+.inputs .remaining {
+  width: 46%;
+  min-width: 0;
+  color: var(--green);
+  font-weight: 650;
+  background: white;
+  padding: 12px 10px;
+  border-radius: 10px;
+  border: 1px solid #96a79e;
+}
+.repayment {
+  margin: 22px 0 0;
+}
+.repayment > div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.repayment dt {
+  font-weight: 500;
+}
+.repayment dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.repayment div:first-child dd {
+  font-size: clamp(22px, 2.5vw, 38px);
+  color: var(--green);
+  letter-spacing: -0.04em;
+}
+.inputs .terms {
+  font-size: 14px;
+}
+#delivery-credit {
+  display: block;
+  margin-top: 14px;
+}
+#free-items {
+  display: block;
+  color: var(--green);
+  margin-bottom: 10px;
 }

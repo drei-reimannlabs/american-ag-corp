@@ -1,4 +1,5 @@
 ---
+import { tiers, reserve, deliveryCents } from "../data/card";
 import Photo from "./Photo.astro";
 import { groceries } from "../data/groceries";
 ---
@@ -59,15 +60,31 @@ import { groceries } from "../data/groceries";
         Collection
         <select id="collection">
           <option value="0">Farm pickup · Saturday 9–11 a.m.</option>
-          <option value="250">Midwest delivery · 2–3 business days</option>
+          <option value={deliveryCents}>
+            Midwest delivery · 2–3 business days
+          </option>
         </select>
       </label>
       <label>
         Payment
         <select id="method">
-          <option value="0">FarmKit Card · 0% fee</option>
-          <option value="29">Other card · 2.9% fee</option>
+          {tiers.map((t) => (
+            <option value={t.name}>FarmKit {t.name} · 0% fee</option>
+          ))}
+          <option value="other">Other card · 2.9% fee</option>
         </select>
+      </label>
+      <small id="network"></small>
+      <label hidden id="delivery-credit">
+        Reserve items already used this month
+        <select id="used">
+          {Array.from({ length: reserve.freeItems + 1 }, (_, i) => (
+            <option value={i}>
+              {i} of {reserve.freeItems}
+            </option>
+          ))}
+        </select>
+        <small id="free-items"></small>
       </label>
       <div class="line-item">
         Delivery <b id="shipping"></b>
@@ -89,6 +106,7 @@ import { groceries } from "../data/groceries";
   </div>
 </div>
 <script>
+  import { money, coveredItems, reserve, feeCents } from "../data/card";
   import { settleValue } from "../motion";
   document.addEventListener("astro:page-load", () => {
     const shop = document.querySelector<HTMLElement>(".market-window");
@@ -100,11 +118,16 @@ import { groceries } from "../data/groceries";
     const shelf = shop.querySelector<HTMLElement>("#shelf")!;
     const basket = shop.querySelector<HTMLElement>("#basket")!;
     const review = shop.querySelector<HTMLButtonElement>(".review")!;
-    const currency = new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    });
-    const money = (n: number) => currency.format(n / 100);
+    const method = shop.querySelector<HTMLSelectElement>("#method")!;
+    const collection = shop.querySelector<HTMLSelectElement>("#collection")!;
+    const used = shop.querySelector<HTMLSelectElement>("#used")!;
+    const preview =
+      new URLSearchParams(location.search).get("tier") === reserve.name;
+    if (preview) {
+      method.value = reserve.name;
+      collection.selectedIndex = 1;
+      counts.fill(1, 0, 3);
+    }
     function update() {
       let subtotal = 0;
       let quantity = 0;
@@ -120,14 +143,24 @@ import { groceries } from "../data/groceries";
         buttons[1].disabled = qty === 20;
         rows[i].querySelector(".stepper span")!.textContent = String(qty);
       });
-      const shipping =
-        quantity *
-        Number(shop!.querySelector<HTMLSelectElement>("#collection")!.value);
-      const fee = Math.round(
-        (subtotal *
-          Number(shop!.querySelector<HTMLSelectElement>("#method")!.value)) /
-          1000,
-      );
+      const eligible =
+        method.value === reserve.name && Number(collection.value) > 0;
+      const covered = eligible
+        ? coveredItems(quantity, reserve, Number(used.value))
+        : 0;
+      const shipping = (quantity - covered) * Number(collection.value);
+      const fee = method.value === "other" ? feeCents(subtotal) : 0;
+      shop!.querySelector<HTMLElement>("#delivery-credit")!.hidden = !eligible;
+      shop!.querySelector("#network")!.textContent =
+        method.value === "other"
+          ? "Standard card fee"
+          : "Processed by FarmKit Payments";
+      shop!.querySelector("#free-items")!.textContent =
+        covered +
+        (covered === 1 ? " item" : " items") +
+        " delivered free · " +
+        (reserve.freeItems - covered - Number(used.value)) +
+        " remaining this month";
       shop!.querySelector("[data-count]")!.textContent = String(quantity);
       shop!.querySelector<HTMLElement>(".no-items")!.hidden = quantity > 0;
       shop!.querySelector<HTMLElement>(".options")!.hidden = !quantity;
@@ -170,6 +203,7 @@ import { groceries } from "../data/groceries";
       ),
     );
     shop.addEventListener("change", update);
-    update();
+    if (preview) switchView();
+    else update();
   });
 </script>

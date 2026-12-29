@@ -125,11 +125,7 @@ address {
 #nav,
 .actions,
 .btn,
-.rail,
-.controls,
 .jump,
-.types,
-.finishes,
 .shophead,
 .stub,
 .result,
@@ -267,81 +263,6 @@ a:hover > .fa-arrow-down {
 }
 .jump a {
   padding: 6px 0;
-}
-.types {
-  margin: 24px 0 12px;
-  background: #e8e7da;
-  border-radius: 32px;
-  padding: 4px;
-  width: fit-content;
-}
-.types button {
-  padding: 10px 30px;
-  border-radius: 32px;
-  font-weight: 700;
-  transition:
-    background 0.25s,
-    box-shadow 0.25s;
-}
-.types button[aria-pressed="true"] {
-  background: white;
-  box-shadow: 0 3px 8px #0001;
-}
-.type-description {
-  font-size: 15px;
-}
-.farmkit-card .backdrop {
-  display: none;
-}
-.wallet {
-  width: 73%;
-}
-.flip {
-  width: 100%;
-  display: block;
-  perspective: 1200px;
-  margin: 6% auto 15%;
-}
-.flip .plastic {
-  transform: rotate(-9deg) rotateY(-12deg) rotateX(6deg);
-}
-.flip:hover .plastic {
-  transform: rotate(-4deg) rotateY(6deg) translateY(-6px);
-}
-.flip[aria-pressed="true"] .plastic {
-  transform: rotate(4deg) rotateY(180deg);
-}
-.finishes {
-  gap: 12px;
-  font-size: 15px;
-  font-weight: 650;
-  justify-content: center;
-}
-.finishes button:not(.turn) {
-  background: var(--green);
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  transition: transform 0.2s;
-}
-.finishes button[aria-pressed="true"] {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
-.finishes button:hover {
-  transform: scale(1.1);
-}
-.finishes button:nth-child(2) {
-  background: #b75129;
-}
-.finishes button:nth-child(3) {
-  background: #263350;
-}
-.turn {
-  margin-left: auto;
-  padding: 10px 16px;
-  border-radius: 40px;
-  background: var(--paper);
 }
 .paper {
   background: #fffdf6;
@@ -592,9 +513,6 @@ details p {
   .showcase {
     min-height: 400px;
   }
-  .wallet {
-    max-width: 450px;
-  }
   .feature img {
     aspect-ratio: 1.75;
   }
@@ -638,20 +556,6 @@ details p {
   .paper p,
   .duration {
     font-size: 14px;
-  }
-  .wallet {
-    width: 84%;
-  }
-  .finishes {
-    gap: 9px;
-    font-size: 13px;
-  }
-  .finishes button:not(.turn) {
-    width: 22px;
-    height: 22px;
-  }
-  .turn {
-    padding: 10px;
   }
   .inputs {
     padding: 20px;
@@ -760,9 +664,4 @@ details p {
 }
 .split img {
   height: auto;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .wallet .front {
-    transition: background 0.4s;
-  }
 }

@@ -305,7 +305,7 @@ footer a:hover:not(.circle) {
 .hero {
   position: relative;
   isolation: isolate;
-  min-height: clamp(665px, 82svh, 980px);
+  min-height: clamp(520px, 68svh, 850px);
   display: grid;
   align-items: center;
   color: white;
@@ -323,16 +323,7 @@ footer a:hover:not(.circle) {
   z-index: -2;
 }
 .scene {
-  opacity: 0;
-  transition:
-    opacity 0.88s,
-    transform 1.25s var(--ease);
   object-position: center 61%;
-  transform: scale(1.045);
-}
-.scene.active {
-  opacity: 1;
-  transform: none;
 }
 .hero:before {
   content: "";
@@ -348,82 +339,35 @@ footer a:hover:not(.circle) {
     );
 }
 .stage {
-  padding: calc(var(--head) + 72px) 0 164px;
+  padding: calc(var(--head) + 68px) 0 84px;
+  animation: rise 0.5s var(--ease);
 }
-.slide h1 {
-  font-size: clamp(72px, min(7.1vw, 11.7svh), 124px);
-  line-height: 0.985;
+.stage h1 {
+  font-size: clamp(68px, min(7vw, 11.7svh), 122px);
+  line-height: 1;
   letter-spacing: -0.048em;
 }
-.slide p {
-  max-width: 25em;
-  margin: 24px 0 32px;
-  font-size: clamp(20px, 1.43vw, 24px);
-  line-height: 1.48;
-}
-.slide .btn {
+.stage .btn {
+  margin-top: 36px;
   height: 56px;
   gap: 24px;
 }
-.slide {
-  animation: rise 0.46s var(--ease);
-}
-.rail {
-  position: absolute;
-  inset: auto 0 0;
-  justify-content: space-between;
-  gap: 32px;
-  padding-bottom: 32px;
-}
-.chapters {
+.card-tile {
+  background: #e7e0d2;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  width: min(76%, 860px);
-  gap: 24px;
+  place-items: center;
 }
-.chapters button {
-  border-top: 1px solid #fff7;
-  padding: 18px 0 6px;
-  text-align: left;
-  position: relative;
-  color: #ffffffdc;
-  font-size: 17px;
-  font-weight: 600;
+.related .card-tile {
+  aspect-ratio: 1.38;
+  border-radius: 8px;
+  overflow: hidden;
 }
-.chapters span {
-  font-size: 13px;
-  margin-right: 14px;
-  font-variant-numeric: tabular-nums;
+.related .card-tile > div {
+  width: 62%;
 }
-.chapters button:before {
-  content: "";
-  height: 3px;
-  position: absolute;
-  inset: -2px 0 auto;
-  background: var(--gold);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.6s var(--ease);
-}
-.chapters button:hover:before {
-  transform: scaleX(0.18);
-}
-.chapters [aria-pressed="true"]:before {
-  transform: scaleX(1);
-}
-.chapters [aria-pressed="true"] span {
-  color: var(--gold);
-}
-.chapters [aria-pressed="true"] {
-  color: white;
-}
-.controls {
-  gap: 12px;
-}
-.controls button {
-  width: 50px;
-  height: 50px;
-  font-size: 18px;
+.card-tile > div {
+  width: 76%;
+  transform: rotate(-10deg);
 }
 .bulletin,
 .news-lead,
@@ -512,7 +456,7 @@ footer a:hover:not(.circle) {
   overflow: hidden;
   border-radius: 10px;
 }
-.preview-image img {
+.preview-image > * {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -650,16 +594,6 @@ footer a:hover:not(.circle) {
     right: 0;
     top: 64px;
   }
-  .chapters {
-    gap: 14px;
-  }
-  .chapters button {
-    font-size: 15px;
-  }
-  .chapters span {
-    display: block;
-    margin-bottom: 8px;
-  }
   .roots,
   .owner {
     gap: 4%;
@@ -698,7 +632,7 @@ footer a:hover:not(.circle) {
     font-size: 16px;
   }
   .hero {
-    min-height: clamp(620px, 84svh, 820px);
+    min-height: clamp(480px, 64svh, 680px);
   }
   .hero:before {
     background:
@@ -706,63 +640,15 @@ footer a:hover:not(.circle) {
       linear-gradient(90deg, #17241c66, transparent);
   }
   .stage {
-    padding: 126px 0 148px;
+    padding: 120px 0 74px;
   }
-  .slide h1 {
+  .stage h1 {
     font-size: clamp(35px, 10.3vw, 72px);
     line-height: 1.06;
   }
-  .slide p {
-    font-size: 18px;
-    max-width: 24em;
-  }
-  .slide .btn {
+  .stage .btn {
     height: 52px;
-  }
-  .rail {
-    gap: 12px;
-    padding: 0 0 22px;
-  }
-  .chapters {
-    display: flex;
-    gap: 10px;
-    position: relative;
-  }
-  .chapters button {
-    font-size: 0;
-    flex: 1;
-    padding: 10px 0 34px;
-    position: static;
-  }
-  .chapters button:before {
-    display: none;
-  }
-  .chapters [aria-pressed="true"] {
-    border-color: var(--gold);
-    font-size: 0;
-  }
-  .chapters button span {
-    font-size: 14px;
-    position: absolute;
-    inset: 16px 0 auto;
-    margin: 0;
-    color: white;
-    pointer-events: none;
-    visibility: hidden;
-  }
-  .chapters button[aria-pressed="true"] span {
-    visibility: visible;
-    color: var(--paper);
-  }
-  .chapters button[aria-pressed="true"] span:after {
-    content: "  /  " attr(data-name);
-  }
-  .controls {
-    gap: 8px;
-  }
-  .controls button {
-    width: 44px;
-    height: 44px;
+    margin-top: 26px;
   }
   .bulletin,
   .news-lead {

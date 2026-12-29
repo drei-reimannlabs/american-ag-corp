@@ -13,7 +13,7 @@ for (const width of [320, 390, 960, 1024, 1440]) {
       if (r.status() >= 400) errors.push(r.url());
     });
     await page.setViewportSize({ width, height: 870 });
-    expect(routes.length).toBeGreaterThanOrEqual(29);
+    expect(routes.length).toBeGreaterThanOrEqual(30);
     const links = new Set<string>();
     const targets = new Set<string>();
     for (const route of routes) {
@@ -67,7 +67,7 @@ test("Market pickup, delivery and card fees", async ({ page }) => {
   await page.locator(".review").click();
   await page.selectOption("#collection", "250");
   await expect(page.locator(".basket-bottom b")).toHaveText("$28.25");
-  await page.selectOption("#method", "29");
+  await page.selectOption("#method", "other");
   await expect(page.locator("#surcharge")).toHaveText("$0.60");
   await expect(page.locator(".basket-bottom b")).toHaveText("$28.85");
   await page.locator(".seasons button").first().click();
@@ -118,7 +118,6 @@ test("Calculators validate edits and update examples", async ({ page }) => {
     ["distribution", "4", "$10.00"],
     ["growth", "25000", "$0.00"],
     ["capital", "10000", "$49.07"],
-    ["card", "50", "$1.45"],
   ]) {
     await page.goto("/businesses/farmkit-" + slug + "/");
     await page.click("#tool-link");
@@ -180,26 +179,27 @@ test("Motion, quick edits, back navigation and card configuration", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  await page.locator(".controls button").last().click();
-  await expect(page.locator(".slide:visible h1")).toContainText("Picked");
+  await expect(page.locator(".hero h1")).toContainText("A farmers market");
   await page.locator("[aria-controls=products]").click();
   await page.locator('a[href="/businesses/farmkit-card/"]').first().click();
-  await page.getByRole("button", { name: "Dusk" }).click();
+  await page.getByRole("button", { name: "Lavender", exact: true }).click();
   await page.getByRole("button", { name: "Credit", exact: true }).click();
-  await expect(page.locator(".wallet")).toHaveAttribute("data-finish", "Dusk");
+  await expect(page.locator(".wallet .level")).toHaveText("Lavender");
   await page.locator(".turn").click();
   await expect(page.locator(".flip")).toHaveAttribute("aria-pressed", "true");
-  await page.locator(".inputs input").fill("250");
-  await page.locator(".inputs input").fill("350");
-  await expect(page.locator("output")).toHaveText("$10.15");
+  await expect(page.locator(".wallet [data-type]")).toHaveText("Credit");
+  await page.locator(".spending input").first().fill("250");
+  await page.locator(".spending input").first().fill("350");
+  await expect(
+    page.locator("[data-for=Lavender][data-value=feeSavings]"),
+  ).toHaveText("$121.80");
   const q = page.locator("#questions summary").first();
   await q.click();
   await expect(page.locator("#questions details[open]")).toHaveCount(1);
   await q.click();
   await expect(page.locator("#questions details[open]")).toHaveCount(0);
   await page.goBack();
-  await page.locator(".controls button").last().click();
-  await expect(page.locator(".slide:visible h1")).toContainText("Picked");
+  await expect(page.locator(".hero h1")).toContainText("A farmers market");
 });
 test("Capital draw updates all time periods and the detailed planner", async ({
   page,
@@ -271,11 +271,12 @@ test("Homepage keyboard controls and recovery from a broken link", async ({
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/for-farms\/#listing/);
   await page.locator("header .brand").click();
-  await page.locator(".chapters button").first().press("ArrowLeft");
-  await expect(page.locator(".chapters button").last()).toBeFocused();
-  await expect(page.locator(".slide:visible h1")).toContainText("Midwest milk");
-  await page.keyboard.press("ArrowRight");
-  await expect(page.locator(".chapters button").first()).toBeFocused();
+  await expect(page.locator(".hero img")).toHaveCount(1);
+  await expect(page.locator(".hero a")).toHaveCount(1);
+  await page.locator(".hero a").press("Enter");
+  await expect(page).toHaveURL(/#work$/);
+  await page.locator('.learn[href*="farmkit-card"]').focus();
+  await expect(page.locator(".card-tile")).toHaveClass(/selected/);
 });
 test("Answers animate in both directions and honor an interrupted close", async ({
   page,
@@ -303,4 +304,114 @@ test("Answers animate in both directions and honor an interrupted close", async 
     Promise.all(el.getAnimations().map((a) => a.finished)).then(() => {}),
   );
   await expect(question).toHaveJSProperty("open", true);
+});
+test("Metal finishes, network points and annual value across all tiers", async ({
+  page,
+}) => {
+  await page.goto("/businesses/farmkit-card/");
+  const metal = page.locator(".wallet .metal");
+  await expect(metal.locator("img,svg")).toHaveCount(0);
+  await expect(metal.locator(".front")).not.toHaveCSS(
+    "background-image",
+    /url\(/,
+  );
+  for (const [name, fee, points, total] of [
+    ["Harvest", "No annual fee", "96 pts", "$160.20"],
+    ["Lavender", "$95 annual fee", "169 pts", "$149.20"],
+    ["Reserve", "$249 annual fee", "242 pts", "$319.20"],
+  ]) {
+    await page.locator("[data-choice=" + name + "]").click();
+    await expect(metal).toHaveAttribute("data-metal", name);
+    await expect(metal.locator(".level")).toHaveText(name);
+    await expect(page.locator(".tier-copy")).toContainText(fee);
+    await expect(page.locator(".balances b").last()).toHaveText(points);
+    await expect(
+      page.locator("[data-value=net][data-for=" + name + "]"),
+    ).toHaveText(total);
+  }
+  await page.getByLabel("Items delivered by FarmKit").fill("16");
+  await expect(
+    page.locator("[data-value=shipping][data-for=Reserve]"),
+  ).toHaveText("$300.00");
+  await expect(
+    page.locator("[data-value=shipping][data-for=Lavender]"),
+  ).toHaveText("$0.00");
+  await page.getByLabel("Items delivered by FarmKit").fill("-1");
+  await expect(page.locator("[data-value=net][data-for=Reserve]")).toHaveText(
+    "—",
+  );
+  for (const input of await page.locator(".spending input").all())
+    await input.fill("0");
+  await expect(page.locator("[data-value=net][data-for=Reserve]")).toHaveText(
+    "-$249.00",
+  );
+  await page.selectOption("#statement-tier", "Harvest");
+  await expect(page.locator(".balances b").first()).toHaveText("$206.95");
+  await page.selectOption("#statement-tier", "Reserve");
+  await expect(page.locator(".balances b").first()).toHaveText("$199.45");
+  const downloaded = page.waitForEvent("download");
+  await page.locator(".statement [download]").click();
+  const csv = readFileSync(await (await downloaded).path(), "utf8");
+  expect(csv).toContain("148 points");
+  expect(csv).toContain("94 points");
+  expect(csv).toContain("Free delivery on 3 items");
+});
+test("Reserve allowance applies only to remaining delivered items", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/businesses/farmkit-card/");
+  await page.locator(".reserve-benefit a").click();
+  await expect(page.locator("#method")).toHaveValue("Reserve");
+  await expect(page.locator("#network")).toHaveText(
+    "Processed by FarmKit Payments",
+  );
+  await expect(page.locator(".basket-bottom b")).toHaveText("$20.75");
+  await page.selectOption("#used", "9");
+  await expect(page.locator("#shipping")).toHaveText("$5.00");
+  await expect(page.locator(".basket-bottom b")).toHaveText("$25.75");
+  await page.selectOption("#used", "10");
+  await expect(page.locator("#shipping")).toHaveText("$7.50");
+  await page.selectOption("#used", "0");
+  await page.selectOption("#method", "Lavender");
+  await expect(page.locator("#shipping")).toHaveText("$7.50");
+  await page.selectOption("#collection", "0");
+  await expect(page.locator("#shipping")).toHaveText("$0.00");
+  await expect(page.locator("#delivery-credit")).toBeHidden();
+  await page.goto("/businesses/farmkit-distribution/");
+  await page.locator(".inputs input").fill("12");
+  await page.selectOption(".remaining", "10");
+  await expect(page.locator("output")).toHaveText("$5.00");
+});
+test("Large loan monthly repayment, cash and grant offsets", async ({
+  page,
+}) => {
+  await page.goto("/businesses/farmkit-growth/");
+  await page.getByRole("button", { name: "Dairy barn" }).first().click();
+  await page.locator(".quote:visible a").click();
+  await expect(page.locator(".planner output")).toHaveText("$1,000,000.00");
+  await expect(page.locator("[data-payment]")).toHaveText("$8,304.10");
+  await page.getByLabel("Annual rate (%)").fill("0");
+  await page.getByLabel("Term (years)").fill("10");
+  await expect(page.locator("[data-payment]")).toHaveText("$8,333.33");
+  await expect(page.locator("[data-interest]")).toHaveText("$0.00");
+  await page.getByLabel("Confirmed grants ($)").fill("100000");
+  await expect(page.locator("[data-repaid]")).toHaveText("$900,000.00");
+  await expect(page.locator("[data-payment]")).toHaveText("$7,500.00");
+  await page.getByLabel("Term (years)").fill("0");
+  await expect(page.locator("[data-payment]")).toHaveText("—");
+});
+test("Job seekers can reach the benefits guide and calculate their retirement match", async ({
+  page,
+}) => {
+  await page.goto("/careers/");
+  await page.locator(".job-row").first().click();
+  await page.locator('article a[href="/careers/benefits/"]').click();
+  await page.locator('aside a[href="#retirement"]').click();
+  await page.locator("#saving").press("ArrowRight");
+  await expect(page.locator("#employer")).toHaveText("$210");
+  await expect(page.locator("#combined")).toHaveText("$315");
+  await page.locator("#saving").press("Home");
+  await expect(page.locator("#combined")).toHaveText("$0");
+  await expect(page.locator("#health")).toContainText("$5,000");
 });

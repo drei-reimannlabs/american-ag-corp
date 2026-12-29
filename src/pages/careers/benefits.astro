@@ -1,0 +1,319 @@
+---
+import Site from "../../layouts/Site.astro";
+import Photo from "../../components/Photo.astro";
+import { benefits } from "../../data/jobs";
+---
+
+<Site
+  title="Employee benefits | AAC Careers"
+  description="Compare medical deductibles, see AAC’s retirement match and learn how paid family leave and employee ownership work."
+>
+  <main id="top" class="benefits-guide">
+    <div class="wrap doc">
+      <a class="back" href="/careers/">
+        <i class="fa-solid fa-arrow-left"></i> Careers
+      </a>
+      <div class="doc-head">
+        <h1>Employee benefits</h1>
+        <p>
+          From the pay range in a job posting to your first year of ownership
+          benefits, here’s how compensation works at AAC.
+        </p>
+      </div>
+      <Photo
+        class="spread"
+        loading="eager"
+        src="/technician.jpg"
+        variant="scene"
+        alt=""
+      />
+      <div class="doc-grid">
+        <aside>
+          <nav aria-label="Benefits guide">
+            {benefits.map(([id, name]) => (
+              <a href={"#" + id}>
+                {name} <i class="fa-solid fa-arrow-down"></i>
+              </a>
+            ))}
+          </nav>
+          <button class="inline-action" data-print>
+            Print this guide
+          </button>
+        </aside>
+        <article>
+          <section id="pay">
+            <h2>Reading your offer</h2>
+            <p>
+              We publish a base pay range for each role. Compare the hourly rate
+              or annual salary alongside the posted shift and location. The
+              range covers pay for your work. AAC contributions to your savings
+              and your ownership benefits are separate.
+            </p>
+            <p>
+              For example, a driver earning $28 an hour for 40 hours earns
+              $1,120 in base pay that week, before taxes and deductions. When
+              you talk with the hiring team, ask which hours the schedule covers
+              and how the team handles a change of shift.
+            </p>
+            <p>
+              Administrative positions have pay caps. A cap sets the most AAC
+              can pay for a given administrative role, including those in senior
+              leadership.
+            </p>
+          </section>
+          <section id="ownership">
+            <h2>At your first anniversary</h2>
+            <p>
+              After one year of employment, you become eligible for employee
+              ownership benefits. Employees hold 90% of AAC together. The
+              percentage describes the group’s share, and your plan documents
+              explain your individual benefit.
+            </p>
+            <p>
+              Ethan Reimann holds the remaining 10% and all voting shares.
+              Employee ownership is separate from your retirement account, so
+              your personal retirement contributions don’t determine that 90%
+              stake.
+            </p>
+            <a href="/newsroom/ownership-at-aac/" class="text-link">
+              How ownership works <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </section>
+          <section id="leave">
+            <h2>A paid year for each parent</h2>
+            <p>
+              Each parent can take up to 12 months of paid leave for the birth
+              of a child, once every 24 months. If you and your partner both
+              work at AAC, you each have up to a year. Neither parent has to
+              give up months for the other to use.
+            </p>
+            <p>
+              Talk with your People team about your expected start date, how the
+              24-month window applies to you and your return to work. Your
+              manager can plan coverage for a delivery route, production shift
+              or project while you’re away.
+            </p>
+          </section>
+          <section id="health">
+            <h2>Medical coverage</h2>
+            <p>
+              Your deductible is the amount you pay toward covered care before
+              the plan starts sharing costs for services subject to the
+              deductible. It’s separate from your premium and your yearly
+              out-of-pocket maximum.
+            </p>
+            <dl class="medical">
+              <div>
+                <dt>Individual deductible</dt>
+                <dd>$500</dd>
+              </div>
+              <div>
+                <dt>Family deductible</dt>
+                <dd>$1,000</dd>
+              </div>
+              <div>
+                <dt>Annual HSA match</dt>
+                <dd>Up to $5,000</dd>
+              </div>
+            </dl>
+            <h3>Using a health savings account</h3>
+            <p>
+              AAC matches eligible contributions to your health savings account
+              (HSA) up to $5,000 per year. You can use HSA funds for qualified
+              medical expenses, including eligible bills that count toward your
+              deductible.
+            </p>
+            <p>
+              Before choosing a contribution, check your HSA eligibility and
+              annual limit. Your deposits and AAC’s match both count toward that
+              limit.
+            </p>
+          </section>
+          <section id="retirement">
+            <h2>Two dollars for each dollar you save</h2>
+            <p>
+              AAC contributes $2 for every eligible $1 you put into your Roth or
+              401(k) account. Below, choose an amount to see what you and AAC
+              would put away in one paycheck.
+            </p>
+            <div class="match">
+              <label for="saving">
+                Your contribution per paycheck <b>$100</b>
+              </label>
+              <input
+                id="saving"
+                type="range"
+                min="0"
+                max="500"
+                step="5"
+                value="100"
+              />
+              <div class="match-bar" aria-hidden="true">
+                <div></div>
+              </div>
+              <dl aria-live="polite">
+                <div>
+                  <dt>AAC contribution</dt>
+                  <dd id="employer">$200</dd>
+                </div>
+                <div>
+                  <dt>Total saved per paycheck</dt>
+                  <dd id="combined">$300</dd>
+                </div>
+              </dl>
+              <small>
+                This example assumes your full contribution qualifies for the
+                match. Plan rules and annual limits apply.
+              </small>
+            </div>
+          </section>
+          <a href="/careers/#openings" class="btn">
+            View open positions <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </article>
+      </div>
+    </div>
+  </main>
+  <script>
+    import { settleValue } from "../../motion";
+    document.addEventListener("astro:page-load", () => {
+      const range = document.querySelector<HTMLInputElement>("#saving");
+      if (!range) return;
+      const display = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      });
+      const bar = document.querySelector<HTMLElement>(".match-bar div")!;
+      const update = () => {
+        const amount = range.valueAsNumber;
+        range.setAttribute(
+          "aria-valuetext",
+          display.format(amount) + " per paycheck",
+        );
+        settleValue(
+          document.querySelector(".match label b")!,
+          display.format(amount),
+        );
+        settleValue(
+          document.querySelector("#employer")!,
+          display.format(amount * 2),
+        );
+        settleValue(
+          document.querySelector("#combined")!,
+          display.format(amount * 3),
+        );
+        bar.style.transform = "scaleX(" + amount / Number(range.max) + ")";
+      };
+      range.addEventListener("input", update);
+      update();
+    });
+  </script>
+</Site>
+<style>
+  .benefits-guide :global(.spread) {
+    height: clamp(240px, 30vw, 440px);
+    object-position: 50% 44%;
+    margin: 0 0 56px;
+  }
+  nav a,
+  dl > div,
+  .match label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  nav a {
+    border-bottom: 1px solid var(--line);
+    padding: 14px 0;
+    font-weight: 650;
+  }
+  nav a:hover {
+    color: var(--rust);
+  }
+  nav i {
+    font-size: 14px;
+  }
+  article section + section {
+    margin-top: 48px;
+    padding-top: 48px;
+    border-top: 1px solid var(--line);
+  }
+  article h3 {
+    margin: 36px 0 0;
+  }
+  .medical {
+    margin-top: 30px;
+  }
+  dd {
+    font: clamp(24px, 2.1vw, 36px) var(--serif);
+    margin: 0;
+    letter-spacing: -0.03em;
+    color: var(--green);
+    white-space: nowrap;
+  }
+  .match {
+    background: var(--wash);
+    padding: clamp(18px, 3vw, 44px);
+    margin-top: 28px;
+  }
+  .match label {
+    font-weight: 650;
+  }
+  .match label b {
+    font-size: 24px;
+  }
+  input {
+    width: 100%;
+    margin: 16px 0 30px;
+    accent-color: var(--green);
+    height: 32px;
+    cursor: pointer;
+  }
+  .match-bar {
+    height: 18px;
+    background: #d9dccd;
+    margin-bottom: 26px;
+  }
+  .match-bar div {
+    height: 100%;
+    width: 100%;
+    transform-origin: left;
+    transform: scaleX(0.2);
+    background: linear-gradient(to right, #a94521 33.33%, var(--green) 33.33%);
+    transition: transform 0.23s var(--ease);
+  }
+  .match label b {
+    color: var(--rust);
+  }
+  .match small {
+    display: block;
+    margin-top: 20px;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+  article .btn {
+    margin-top: 48px;
+  }
+  @media (max-width: 600px) {
+    dt {
+      font-size: 14px;
+    }
+    dd {
+      font-size: 22px;
+    }
+  }
+  @media print {
+    nav,
+    .btn,
+    .match-bar,
+    input,
+    .benefits-guide :global(.spread) {
+      display: none;
+    }
+    .match {
+      break-inside: avoid;
+    }
+  }
+</style>

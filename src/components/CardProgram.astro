@@ -1,0 +1,390 @@
+---
+import BankCard from "./BankCard.astro";
+import Ledger from "./Ledger.astro";
+import { tiers, reserve, money, yearlyValue } from "../data/card";
+import "../styles/card.css";
+const monthly = [
+  ["FarmKit merchandise", 150, "Before delivery fees and taxes"],
+  ["Visa purchases", 500, "Groceries, fuel, supplies and other spending"],
+  ["American Express purchases", 200, "Dining and travel"],
+  ["Items delivered by FarmKit", 8, "Count items across all Midwest orders"],
+] as const;
+const rows = [
+  ["Visa", "visaPoints"],
+  ["American Express", "amexPoints"],
+  ["FarmKit fee savings", "feeSavings"],
+  ["Delivery savings", "shipping"],
+  ["Annual fee", "annual"],
+  ["Yearly value", "net"],
+] as const;
+---
+
+<div class="card-program" data-tier={reserve.name}>
+  <section class="studio" id="top">
+    <div class="wrap studio-grid">
+      <div class="selection">
+        <h1>
+          <i class="fa-solid fa-wheat-awn"></i> FarmKit Card
+        </h1>
+        <div role="group" aria-label="Choose a tier" class="editions">
+          {tiers.map((t) => (
+            <button data-choice={t.name} aria-pressed={t === reserve}>
+              <span class="alloy" data-color={t.name}></span>
+              {t.name}
+            </button>
+          ))}
+        </div>
+        <div aria-live="polite" class="tier-copy">
+          {tiers.map((t) => (
+            <div hidden={t !== reserve}>
+              <h2>{t.name}</h2>
+              <strong>
+                {t.annual ? "$" + t.annual + " annual fee" : "No annual fee"}
+              </strong>
+              <p>
+                Earn <b>{t.visa}×</b> cash back points on Visa and{" "}
+                <b>{t.amex}×</b> on American Express.{" "}
+                {t.freeItems
+                  ? "Get free FarmKit delivery on your first " +
+                    t.freeItems +
+                    " items each month."
+                  : "Pay no transaction fee on FarmKit purchases."}
+              </p>
+            </div>
+          ))}
+        </div>
+        <a href="#planner" class="btn" id="tool-link">
+          Compare rewards <i class="fa-solid fa-arrow-down"></i>
+        </a>
+      </div>
+      <div class="wallet">
+        <button class="flip" aria-pressed="false">
+          <span class="sr-only">Turn card over</span>
+          <div class="tilt">
+            <BankCard />
+          </div>
+        </button>
+        <div class="card-options">
+          <div class="funding" role="group" aria-label="Card type">
+            <button aria-pressed="true">Debit</button>
+            <button aria-pressed="false">Credit</button>
+          </div>
+          <button class="turn">
+            <i class="fa-solid fa-rotate"></i> Flip
+          </button>
+        </div>
+        <div class="card-caption" aria-live="polite">
+          {reserve.finish} · Debit draws from available funds.
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="overview" class="wrap rails">
+    <h2>How your card pays</h2>
+    <div class="rails-grid">
+      <div>
+        <h3>
+          <i class="fa-solid fa-wheat-awn"></i> FarmKit Payments
+        </h3>
+        <p>
+          On FarmKit, all three tiers skip the usual 2.9% card fee. A $100 order
+          saves you $2.90 at checkout. These purchases don’t earn points.
+        </p>
+      </div>
+      <div>
+        <h3>
+          <i class="fa-brands fa-cc-visa"></i> Visa
+        </h3>
+        <p>
+          Fuel at the pump, groceries at the store and supplies at the co-op go
+          through Visa, along with other purchases outside dining and travel.
+        </p>
+      </div>
+      <div>
+        <h3>
+          <i class="fa-brands fa-cc-amex"></i> American Express
+        </h3>
+        <p>
+          When the merchant category is dining or travel, your card uses
+          American Express automatically. That includes restaurant tabs, airfare
+          and hotels.
+        </p>
+      </div>
+    </div>
+  </section>
+  <section id="planner" class="reward-band">
+    <div class="wrap pad earnings">
+      <div>
+        <h2>What could you earn in a year?</h2>
+        <p>
+          Enter a typical month to compare all three tiers. Redeem 100 points
+          for $1 cash back.
+        </p>
+        <div class="spending">
+          {monthly.map(([label, value, hint], i) => (
+            <label>
+              <span>
+                {label}
+                <small>{hint}</small>
+              </span>
+              <span class="amount">
+                {i !== 3 && "$"}
+                <input
+                  aria-label={label}
+                  inputmode={i === 3 ? "numeric" : "decimal"}
+                  type="number"
+                  value={value}
+                  min="0"
+                  step={i === 3 ? 1 : 0.01}
+                  max="999999"
+                  required
+                />
+              </span>
+            </label>
+          ))}
+        </div>
+        <div role="status" class="invalid-rewards"></div>
+        <p class="saved-month">
+          FarmKit transaction fees saved this month <b data-monthly></b>
+        </p>
+        <span class="sr-only annual-results" aria-live="polite"></span>
+      </div>
+      <div class="comparison">
+        <table>
+          <caption class="sr-only">
+            Annual cash back, fee savings and delivery savings by tier
+          </caption>
+          <thead>
+            <tr>
+              <td></td>
+              {tiers.map((t) => (
+                <th scope="col">
+                  <div class="swatch" data-color={t.name}></div>
+                  {t.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                Free items per month<small>Midwest delivery</small>
+              </th>
+              {tiers.map((t) => (
+                <td>{t.freeItems}</td>
+              ))}
+            </tr>
+            <tr>
+              <th scope="row">Visa points per $1</th>
+              {tiers.map((t) => (
+                <td>{t.visa}×</td>
+              ))}
+            </tr>
+            <tr>
+              <th scope="row">Amex points per $1</th>
+              {tiers.map((t) => (
+                <td>{t.amex}×</td>
+              ))}
+            </tr>
+            {rows.map(([label, key]) => (
+              <tr>
+                <th scope="row">
+                  {label}
+                  {(key === "visaPoints" || key === "amexPoints") && (
+                    <small>Cash back</small>
+                  )}
+                </th>
+                {tiers.map((t) => {
+                  const baseline = yearlyValue(
+                    t,
+                    monthly[0][1] * 100,
+                    monthly[1][1] * 100,
+                    monthly[2][1] * 100,
+                    monthly[3][1],
+                  );
+                  return (
+                    <td>
+                      {key === "annual" ? (
+                        t.annual ? (
+                          "−$" + t.annual
+                        ) : (
+                          "$0"
+                        )
+                      ) : (
+                        <b data-value={key} data-for={t.name}>
+                          {money(baseline[key])}
+                        </b>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="calculation-note">
+          Yearly value includes points redeemed for cash, fees saved and
+          delivery savings, less the annual fee. Estimates repeat one month 12
+          times and exclude credit interest. Points round to the nearest whole
+          point on each network’s monthly spend.
+        </p>
+      </div>
+    </div>
+  </section>
+  <section class="reserve-benefit" id="approach">
+    <div class="wrap split">
+      <h2>Ten items a month, delivered free.</h2>
+      <div>
+        <p>
+          Pay with Reserve on a Midwest FarmKit delivery. Order six items on
+          Monday and you still have four free items for the rest of the month.
+          After ten, delivery costs the usual $2.50 per item.
+        </p>
+        <p>
+          Use the full allowance every month to save $300 a year on delivery.
+          Unused items expire at the end of the month.
+        </p>
+        <a
+          class="text-link"
+          href="/businesses/farmkit-market/?tier=Reserve#experience"
+        >
+          Try Reserve in the basket <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+  <div id="experience">
+    <Ledger card />
+  </div>
+</div>
+<script>
+  import { tiers, reserve, money, yearlyValue, type Tier } from "../data/card";
+  import { settleValue } from "../motion";
+  document.addEventListener("astro:page-load", () => {
+    const program = document.querySelector<HTMLElement>(".card-program");
+    if (!program) return;
+    const flip = program.querySelector<HTMLButtonElement>(".flip")!;
+    const metal = program.querySelector<HTMLElement>(".metal")!;
+    const caption = program.querySelector(".card-caption")!;
+    const choices =
+      program.querySelectorAll<HTMLButtonElement>("[data-choice]");
+    const copy = program.querySelectorAll<HTMLElement>(".tier-copy>div");
+    const types =
+      program.querySelectorAll<HTMLButtonElement>(".funding button");
+    const reduced = matchMedia("(prefers-reduced-motion:reduce)");
+    let tier: Tier = reserve;
+    let credit = false;
+    function render() {
+      program!.dataset.tier = tier.name;
+      metal.dataset.metal = tier.name;
+      metal.querySelector(".level")!.textContent = tier.name;
+      metal.querySelector("[data-type]")!.textContent = credit
+        ? "Credit"
+        : "Debit";
+      flip.setAttribute("aria-pressed", "false");
+      caption.textContent =
+        tier.finish +
+        " · " +
+        (credit
+          ? "Credit lets you pay the balance later."
+          : "Debit draws from available funds.");
+      types.forEach((btn, i) =>
+        btn.setAttribute("aria-pressed", String(credit === (i === 1))),
+      );
+      choices.forEach((btn, i) => {
+        btn.setAttribute("aria-pressed", String(tiers[i] === tier));
+        copy[i].hidden = tiers[i] !== tier;
+      });
+    }
+    choices.forEach((btn, i) =>
+      btn.addEventListener("click", () => {
+        if (tier === tiers[i]) return;
+        tier = tiers[i];
+        render();
+        const statement =
+          program.querySelector<HTMLSelectElement>("#statement-tier")!;
+        statement.value = tier.name;
+        statement.dispatchEvent(new Event("change"));
+        if (!reduced.matches) {
+          const face = metal.querySelector(".front")!;
+          flip.getAnimations().forEach((a) => a.cancel());
+          face.getAnimations().forEach((a) => a.cancel());
+          face.animate(
+            [{ filter: "brightness(1.35)" }, { filter: "brightness(1)" }],
+            { duration: 420, easing: "ease-out" },
+          );
+          flip.animate(
+            [
+              { translate: "0 10px", rotate: "2deg" },
+              { translate: "0 0", rotate: "0deg" },
+            ],
+            { duration: 440, easing: "cubic-bezier(.2,.75,.2,1)" },
+          );
+        }
+      }),
+    );
+    types.forEach((btn, i) =>
+      btn.addEventListener("click", () => {
+        credit = i === 1;
+        render();
+      }),
+    );
+    flip.addEventListener("click", () =>
+      flip.setAttribute(
+        "aria-pressed",
+        String(flip.getAttribute("aria-pressed") !== "true"),
+      ),
+    );
+    program
+      .querySelector(".turn")!
+      .addEventListener("click", () => flip.click());
+    flip.addEventListener("pointermove", (event) => {
+      if (reduced.matches || event.pointerType !== "mouse") return;
+      const box = flip.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width - 0.5;
+      const y = (event.clientY - box.top) / box.height - 0.5;
+      flip.style.setProperty("--x", -y * 14 + "deg");
+      flip.style.setProperty("--y", x * 18 + "deg");
+      metal.style.setProperty("--light", 50 + x * 64 + "%");
+    });
+    flip.addEventListener("pointerleave", () => {
+      flip.style.removeProperty("--x");
+      flip.style.removeProperty("--y");
+      metal.style.removeProperty("--light");
+    });
+    const fields = Array.from(
+      program.querySelectorAll<HTMLInputElement>(".spending input"),
+    );
+    const cells = program.querySelectorAll<HTMLElement>("[data-value]");
+    const status = program.querySelector(".invalid-rewards")!;
+    const calculate = () => {
+      const invalid = fields.find((input) => !input.validity.valid);
+      const [farm, visa, amex, items] = fields.map((input, i) =>
+        i === 3 ? input.valueAsNumber : Math.round(input.valueAsNumber * 100),
+      );
+      const totals = tiers.map((t) => yearlyValue(t, farm, visa, amex, items));
+      cells.forEach((cell) => {
+        const value =
+          totals[tiers.findIndex((t) => t.name === cell.dataset.for)];
+        settleValue(
+          cell,
+          invalid
+            ? "—"
+            : money(value[cell.dataset.value as keyof typeof value]),
+        );
+      });
+      settleValue(
+        program.querySelector("[data-monthly]")!,
+        fields[0].validity.valid ? money(totals[0].feeSavings / 12) : "—",
+      );
+      status.textContent = invalid
+        ? invalid.getAttribute("aria-label") + " · " + invalid.validationMessage
+        : "";
+      program.querySelector(".annual-results")!.textContent = invalid
+        ? ""
+        : tiers.map((t, i) => t.name + " " + money(totals[i].net)).join(", ");
+    };
+    fields.forEach((input) => input.addEventListener("input", calculate));
+    calculate();
+  });
+</script>

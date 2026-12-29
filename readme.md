@@ -58,11 +58,15 @@ Unsplash photographs stored in `src/photos/` and served as responsive WebP image
 
 Each business in `src/businesses.ts` generates a static route under `/businesses/<slug>/`. Edit the overview, photography, questions and related links in `src/guides.ts`. The shared navigation and footer live in `src/layouts/Site.astro`.
 
-The four planning tools in `src/components/Planner.astro` run locally in the browser. No inputs are submitted. To check them after a change, build the site and open each page with `npm run preview`.
+FarmKit Card uses `src/data/card.ts` for annual fees, reward rates, fee savings and shipping allowances. The card panel, sample statement and basket calculate in integer cents. The comparison estimates a year from a typical month, including the annual fee once. Reserve delivery applies to items across eligible Midwest orders, with ten free items per calendar month.
+
+The Distribution, Capital and Growth calculators in `src/components/Planner.astro` run locally in the browser. Growth uses equal monthly payments and a sample annual rate for planning. No inputs are submitted. To check them after a change, build the site and open each page with `npm run preview`.
 
 | Page | Sample input | Expected result |
 | --- | --- | --- |
 | Distribution | 4 products | $10 delivery |
-| Card | $50 purchase | $1.45 saved |
+| Card | $50 of FarmKit purchases per month | $1.45 saved monthly or $17.40 yearly |
 | Capital | $10,000 at 1.99% for 90 days | $49.07 simple interest |
-| Growth | $75,000 cost, $15,000 cash, $10,000 grants | $50,000 gap |
+| Growth | $75,000 cost, $15,000 cash, $10,000 grants | $50,000 principal |
+| Growth | $1 million dairy barn loan, 15 years, 5.75% | $8,304.10 monthly |
+| Careers | $100 eligible contribution per paycheck | $200 match, $300 combined |

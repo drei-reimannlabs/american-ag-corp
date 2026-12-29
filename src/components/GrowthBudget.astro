@@ -1,6 +1,18 @@
 ---
 const budgets = [
   {
+    name: "Dairy barn",
+    expenses: [
+      ["Barn construction and stalls", 765000],
+      ["Milking and cooling systems", 340000],
+      ["Site work and utilities", 145000],
+    ],
+    cash: 250000,
+    grant: 0,
+    notes:
+      "The farm has set aside $250,000 in cash. A $1 million term loan would cover the remaining cost without a grant. Check the projected milk income against the payment during a low-price year.",
+  },
+  {
     name: "Walk-in cooler",
     expenses: [
       ["Cooler and controls", 48000],
@@ -42,10 +54,11 @@ const money = (n: number) => "$" + n.toLocaleString("en-US");
 
 <section class="wrap budget">
   <div>
-    <h2>Three projects, three budgets</h2>
+    <h2>What would you borrow?</h2>
     <p>
-      Choose an example to see the quotes behind it. Take the total into the
-      funding calculator, then replace our estimates with your own.
+      Start with a sample construction or equipment quote. Carry it into the
+      term loan calculator and adjust the rate, cash and repayment period for
+      your farm.
     </p>
     <div class="project-switch">
       {budgets.map((p, i) => (
@@ -76,9 +89,15 @@ const money = (n: number) => "$" + n.toLocaleString("en-US");
             <a
               href="#planner"
               class="text-link"
-              data-costs={JSON.stringify([total, cash, grant])}
+              data-costs={JSON.stringify([
+                total,
+                cash,
+                grant,
+                5.75,
+                name === "Dairy barn" ? 15 : 10,
+              ])}
             >
-              Use this budget <i class="fa-solid fa-arrow-down"></i>
+              Estimate loan payments <i class="fa-solid fa-arrow-down"></i>
             </a>
           </div>
         </section>

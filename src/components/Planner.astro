@@ -1,4 +1,5 @@
 ---
+import { reserve } from "../data/card";
 import type { Slug } from "../guides";
 interface Props {
   slug: Slug;
@@ -14,16 +15,9 @@ const plans: Partial<
   "farmkit-distribution": {
     title: "What will delivery cost?",
     description:
-      "Count each product in your order. The delivery fee is $2.50 per product anywhere in our Midwest network.",
+      "Standard delivery is $2.50 per item across the Midwest. Paying with FarmKit Card Reserve? Enter how many of your ten free items remain this month.",
     fields: [["Products", 3, 1, 1]],
     label: "Delivery fee",
-  },
-  "farmkit-card": {
-    title: "Compare checkout fees",
-    description:
-      "Enter the purchase amount before fees. Compare a standard card at 2.9% with FarmKit Card at 0%. This comparison excludes delivery and interest.",
-    fields: [["Purchase amount ($)", 100]],
-    label: "Transaction fee saved",
   },
   "farmkit-capital": {
     title: "Estimate seasonal interest",
@@ -37,15 +31,17 @@ const plans: Partial<
     label: "Illustrative interest",
   },
   "farmkit-growth": {
-    title: "Find your funding gap",
+    title: "Estimate a term loan",
     description:
-      "Start with your total project estimate, including installation. Subtract the cash you can commit and grants already awarded. Set grants to zero to compare a scenario without grants.",
+      "Enter the full project cost, available cash and any confirmed grant. Adjust the annual rate and term to compare monthly payments. Leave grants at zero to plan for a loan alone.",
     fields: [
       ["Project cost ($)", 75000],
       ["Available cash ($)", 15000],
       ["Confirmed grants ($)", 10000],
+      ["Annual rate (%)", 5.75, 0.01, 0],
+      ["Term (years)", 10, 1, 1],
     ],
-    label: "Remaining funding need",
+    label: "Loan principal",
   },
 };
 const plan = plans[slug];
@@ -65,20 +61,6 @@ const examples: Partial<Record<Slug, Example[]>> = {
       values: [6],
     },
   ],
-  "farmkit-card": [
-    {
-      name: "Family groceries",
-      story:
-        "A $60 weekly FarmKit basket adds up to $3,120 over 52 weeks. Compare the transaction fees on that year of purchases.",
-      values: [3120],
-    },
-    {
-      name: "Farm purchases",
-      story:
-        "A grower spends $500 a month on FarmKit for six months. See how much of that season’s budget stays on the farm.",
-      values: [3000],
-    },
-  ],
   "farmkit-capital": [
     {
       name: "Spring seed",
@@ -95,16 +77,22 @@ const examples: Partial<Record<Slug, Example[]>> = {
   ],
   "farmkit-growth": [
     {
+      name: "Dairy barn",
+      story:
+        "A $1.25 million build with $250,000 in cash leaves a $1 million loan. Compare the monthly payments over 15 and 20 years.",
+      values: [1250000, 250000, 0, 5.75, 15],
+    },
+    {
       name: "New cooler",
       story:
         "A walk-in cooler and site work total $75,000. The farm can commit $15,000 in cash and has a $10,000 grant in hand.",
-      values: [75000, 15000, 10000],
+      values: [75000, 15000, 10000, 5.75, 10],
     },
     {
       name: "Without a grant",
       story:
         "Keep the $75,000 build and $15,000 cash contribution, but leave out a grant that hasn’t been awarded. What would you need to finance?",
-      values: [75000, 15000, 0],
+      values: [75000, 15000, 0, 5.75, 10],
     },
   ],
 };
@@ -144,24 +132,66 @@ const examples: Partial<Record<Slug, Example[]>> = {
               type="number"
               min={min}
               step={step}
-              max={name.includes("%") ? 100 : 999999999}
+              max={
+                name.includes("%")
+                  ? 100
+                  : name === "Term (years)"
+                    ? 40
+                    : 999999999
+              }
               value={value}
               required
               inputmode={step === 1 ? "numeric" : "decimal"}
             />
           </label>
         ))}
+        {slug === "farmkit-distribution" && (
+          <label>
+            Free items remaining
+            <select class="remaining">
+              <option value="0">Standard fee</option>
+              {Array.from({ length: reserve.freeItems }, (_, i) => (
+                <option value={i + 1}>Reserve · {i + 1}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <div class="result">
           {plan.label}
           <output aria-live="off"></output>
           <span class="sr-only" aria-live="polite"></span>
         </div>
         <small class="formula"></small>
+        {slug === "farmkit-growth" && (
+          <>
+            <dl class="repayment">
+              <div>
+                <dt>Monthly payment</dt>
+                <dd data-payment></dd>
+              </div>
+              <div>
+                <dt>Total interest</dt>
+                <dd data-interest></dd>
+              </div>
+              <div>
+                <dt>Total repaid</dt>
+                <dd data-repaid></dd>
+              </div>
+            </dl>
+            <p class="terms">
+              Illustrative fixed rate and equal monthly payments. Estimates
+              exclude fees and use unrounded payments. Actual rates and
+              repayment terms depend on review.
+            </p>
+          </>
+        )}
       </div>
     </div>
   </section>
 )}
 <script>
+  import { settleValue } from "../motion";
+  import { deliveryCents } from "../data/card";
   const money = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
@@ -171,6 +201,8 @@ const examples: Partial<Record<Slug, Example[]>> = {
       const inputs = Array.from(section.querySelectorAll("input"));
       const result = section.querySelector("output")!;
       const formula = section.querySelector(".formula")!;
+      const remaining = section.querySelector<HTMLSelectElement>(".remaining");
+      const breakdown = section.querySelectorAll(".repayment dd");
       let frame = 0,
         shown = 0;
       const announce = section.querySelector(".sr-only")!;
@@ -198,6 +230,7 @@ const examples: Partial<Record<Slug, Example[]>> = {
         const invalid = inputs.find((field) => !field.validity.valid);
         if (invalid) {
           result.value = "—";
+          breakdown.forEach((el) => (el.textContent = "—"));
           announce.textContent = formula.textContent =
             invalid.validationMessage;
           return;
@@ -207,27 +240,37 @@ const examples: Partial<Record<Slug, Example[]>> = {
         let note = "";
         switch (section.dataset.kind) {
           case "farmkit-distribution":
-            amount = a * 2.5;
-            note = a + " × $2.50 per product";
-            break;
-          case "farmkit-card":
-            amount = Math.round((a * 100 * 29) / 1000) / 100;
+            const free = Math.min(a, Number(remaining?.value ?? 0));
+            amount = ((a - free) * deliveryCents) / 100;
             note =
-              "Standard card fee " +
-              money.format(amount) +
-              " · FarmKit Card fee $0.00";
+              (free ? free + " free · " : "") +
+              (a - free) +
+              " × $2.50 per item";
             break;
           case "farmkit-capital":
             amount = (((a * b) / 100) * c) / 365;
             note = money.format(a) + " × " + b + "% × " + c + " / 365";
             break;
           case "farmkit-growth":
-            amount = Math.max(0, a - b - c);
+            amount = Math.max(0, Math.round((a - b - c) * 100) / 100);
+            const monthlyRate = inputs[3].valueAsNumber / 1200;
+            const term = inputs[4].valueAsNumber * 12;
+            const payment =
+              monthlyRate === 0
+                ? amount / term
+                : (amount * monthlyRate) / (1 - (1 + monthlyRate) ** -term);
+            const repaid = payment * term;
+            const results = [payment, Math.max(0, repaid - amount), repaid];
+            breakdown.forEach((el, i) =>
+              settleValue(el, money.format(results[i])),
+            );
             note =
-              "Funding available " +
-              money.format(b + c) +
-              " · Project cost " +
-              money.format(a);
+              amount === 0
+                ? "Cash and grants cover the project cost."
+                : money.format(b + c) +
+                  " already funded · " +
+                  term +
+                  " payments";
             break;
         }
         roll(amount);
@@ -249,6 +292,7 @@ const examples: Partial<Record<Slug, Example[]>> = {
           inputs.forEach(
             (input, index) => (input.valueAsNumber = values[index]),
           );
+          if (remaining) remaining.value = "0";
           setPreset(button);
           update();
         }),
