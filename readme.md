@@ -15,6 +15,18 @@ Edit the homepage in `src/pages/index.astro`. The shared stylesheet is `src/styl
 
 The shopping basket, delivery scans, financial statements and milk lots are self-contained examples. The browser calculates results and generates CSV downloads locally. Saved roles use local storage. There is no account, checkout or applicant service connected to this site. Serve the build at the root of an HTTP server so assets and links resolve correctly.
 
+## Design
+
+The shared type scale, colors, buttons, focus states and reduced motion rules live in `src/style.css`. Use the existing ink, body and muted text colors on paper or white. Use green for actions and selections. The metal card finishes and their swatches have separate material colors.
+
+- `src/styles/site.css` covers navigation, search and the footer.
+- `src/styles/home.css` covers the homepage and its photo directory.
+- `src/styles/editorial.css` covers articles, guides, careers and directories.
+- `src/styles/products.css` covers service pages, calculators and sample orders.
+- `src/styles/card.css` covers the card comparison and controls. The metal faces live in `src/components/BankCard.astro`.
+
+Use `settleValue` from `src/motion.ts` for short value changes. It cancels a previous animation when a new input arrives and respects reduced motion. Test shared layout changes on a business page with both a photo and a card in its related links.
+
 ## Assets
 
 DM Sans and DM Serif Text are self-hosted via Fontsource. All icons including the wheat mark come from Font Awesome Free.
@@ -66,6 +78,7 @@ The Distribution, Capital and Growth calculators in `src/components/Planner.astr
 | --- | --- | --- |
 | Distribution | 4 products | $10 delivery |
 | Card | $50 of FarmKit purchases per month | $1.45 saved monthly or $17.40 yearly |
+| Card | 12 Reserve items delivered in a month | 10 items covered, $25 saved that month |
 | Capital | $10,000 at 1.99% for 90 days | $49.07 simple interest |
 | Growth | $75,000 cost, $15,000 cash, $10,000 grants | $50,000 principal |
 | Growth | $1 million dairy barn loan, 15 years, 5.75% | $8,304.10 monthly |

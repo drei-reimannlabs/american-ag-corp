@@ -41,14 +41,23 @@ const rows = [
               <strong>
                 {t.annual ? "$" + t.annual + " annual fee" : "No annual fee"}
               </strong>
+              <dl class="tier-rates">
+                <div>
+                  <dt>Visa</dt>
+                  <dd>{t.visa}×</dd>
+                </div>
+                <div>
+                  <dt>American Express</dt>
+                  <dd>{t.amex}×</dd>
+                </div>
+              </dl>
               <p>
-                Earn <b>{t.visa}×</b> cash back points on Visa and{" "}
-                <b>{t.amex}×</b> on American Express.{" "}
+                Earn cash back points per dollar spent outside FarmKit.{" "}
                 {t.freeItems
-                  ? "Get free FarmKit delivery on your first " +
+                  ? "On FarmKit, skip transaction fees and get free delivery on up to " +
                     t.freeItems +
                     " items each month."
-                  : "Pay no transaction fee on FarmKit purchases."}
+                  : "Use FarmKit Payments for fee-free purchases on FarmKit."}
               </p>
             </div>
           ))}
@@ -158,7 +167,7 @@ const rows = [
             <tr>
               <td></td>
               {tiers.map((t) => (
-                <th scope="col">
+                <th scope="col" aria-current={t === reserve ? "true" : "false"}>
                   <div class="swatch" data-color={t.name}></div>
                   {t.name}
                 </th>
@@ -168,7 +177,7 @@ const rows = [
           <tbody>
             <tr>
               <th scope="row">
-                Free items per month<small>Midwest delivery</small>
+                Items delivered free<small>Midwest delivery</small>
               </th>
               {tiers.map((t) => (
                 <td>{t.freeItems}</td>
@@ -231,14 +240,30 @@ const rows = [
       </div>
     </div>
   </section>
-  <section class="reserve-benefit" id="approach">
+  <section class="reserve-benefit dark" id="approach">
     <div class="wrap split">
-      <h2>Ten items a month, delivered free.</h2>
+      <div>
+        <h2>Free delivery on ten items a month</h2>
+        <div class="allowance" aria-live="polite">
+          <div>
+            <span>Reserve allowance</span> <b data-quota></b>
+          </div>
+          <div class="units" aria-hidden="true">
+            {Array.from({ length: reserve.freeItems }, () => (
+              <span></span>
+            ))}
+          </div>
+          <div>
+            <span>Estimated monthly savings</span>
+            <b data-credit></b>
+          </div>
+        </div>
+      </div>
       <div>
         <p>
-          Pay with Reserve on a Midwest FarmKit delivery. Order six items on
-          Monday and you still have four free items for the rest of the month.
-          After ten, delivery costs the usual $2.50 per item.
+          Pay with Reserve for Midwest delivery. We cover the first ten items
+          each month, even across separate orders. Each additional item costs
+          $2.50 to deliver.
         </p>
         <p>
           Use the full allowance every month to save $300 a year on delivery.
@@ -258,7 +283,15 @@ const rows = [
   </div>
 </div>
 <script>
-  import { tiers, reserve, money, yearlyValue, type Tier } from "../data/card";
+  import {
+    tiers,
+    reserve,
+    money,
+    yearlyValue,
+    coveredItems,
+    deliveryCents,
+    type Tier,
+  } from "../data/card";
   import { settleValue } from "../motion";
   document.addEventListener("astro:page-load", () => {
     const program = document.querySelector<HTMLElement>(".card-program");
@@ -269,6 +302,7 @@ const rows = [
     const choices =
       program.querySelectorAll<HTMLButtonElement>("[data-choice]");
     const copy = program.querySelectorAll<HTMLElement>(".tier-copy>div");
+    const columns = program.querySelectorAll(".comparison thead th");
     const types =
       program.querySelectorAll<HTMLButtonElement>(".funding button");
     const reduced = matchMedia("(prefers-reduced-motion:reduce)");
@@ -294,6 +328,7 @@ const rows = [
       choices.forEach((btn, i) => {
         btn.setAttribute("aria-pressed", String(tiers[i] === tier));
         copy[i].hidden = tiers[i] !== tier;
+        columns[i].setAttribute("aria-current", String(tiers[i] === tier));
       });
     }
     choices.forEach((btn, i) =>
@@ -306,19 +341,13 @@ const rows = [
         statement.value = tier.name;
         statement.dispatchEvent(new Event("change"));
         if (!reduced.matches) {
-          const face = metal.querySelector(".front")!;
           flip.getAnimations().forEach((a) => a.cancel());
-          face.getAnimations().forEach((a) => a.cancel());
-          face.animate(
-            [{ filter: "brightness(1.35)" }, { filter: "brightness(1)" }],
-            { duration: 420, easing: "ease-out" },
-          );
           flip.animate(
             [
-              { translate: "0 10px", rotate: "2deg" },
-              { translate: "0 0", rotate: "0deg" },
+              { translate: "0 6px", opacity: 0.75 },
+              { translate: "0 0", opacity: 1 },
             ],
-            { duration: 440, easing: "cubic-bezier(.2,.75,.2,1)" },
+            { duration: 320, easing: "cubic-bezier(.22,1,.36,1)" },
           );
         }
       }),
@@ -357,6 +386,9 @@ const rows = [
     );
     const cells = program.querySelectorAll<HTMLElement>("[data-value]");
     const status = program.querySelector(".invalid-rewards")!;
+    const quota = program.querySelector("[data-quota]")!;
+    const deliverySavings = program.querySelector("[data-credit]")!;
+    const units = program.querySelectorAll(".units span");
     const calculate = () => {
       const invalid = fields.find((input) => !input.validity.valid);
       const [farm, visa, amex, items] = fields.map((input, i) =>
@@ -376,6 +408,20 @@ const rows = [
       settleValue(
         program.querySelector("[data-monthly]")!,
         fields[0].validity.valid ? money(totals[0].feeSavings / 12) : "—",
+      );
+      const covered = fields[3].validity.valid
+        ? coveredItems(items, reserve)
+        : null;
+      units.forEach((unit, index) =>
+        unit.classList.toggle("used", covered !== null && index < covered),
+      );
+      settleValue(
+        quota,
+        covered === null ? "—" : covered + " of " + reserve.freeItems + " used",
+      );
+      settleValue(
+        deliverySavings,
+        covered === null ? "—" : money(covered * deliveryCents),
       );
       status.textContent = invalid
         ? invalid.getAttribute("aria-label") + " · " + invalid.validationMessage

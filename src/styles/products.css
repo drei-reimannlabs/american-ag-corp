@@ -1,71 +1,329 @@
-.guide .pitch h2 {
-  font-size: clamp(48px, 4.9vw, 84px);
+.cover {
+  position: relative;
+  isolation: isolate;
 }
-.guide .pitch h1 {
-  font-size: 24px;
+.product {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+  padding: 56px 0;
 }
-.guide .pitch h1 i {
-  font-size: 17px;
+.pitch h1 {
+  font: 600 18px/1.4 var(--sans);
+  color: var(--green);
+  letter-spacing: 0;
 }
-.guide .showcase,
-.guide .backdrop,
-.guide .showcase:before {
-  border-radius: 10px;
+.pitch h1 i {
+  margin-right: 8px;
+  font-size: 18px;
 }
-.guide .backdrop {
-  width: 100%;
-  height: 100%;
+.pitch h2 {
+  margin-top: 20px;
+  font-size: clamp(48px, 4.9vw, 76px);
 }
-.guide .showcase .paper {
-  border-radius: 10px;
-}
-.guide .jump {
-  font-size: 15px;
-  border-bottom: none;
-  gap: 32px;
-}
-.guide .jump a:first-child {
-  color: var(--rust);
-}
-.guide .chapter h2 {
-  font-size: clamp(38px, 4.1vw, 70px);
-}
-.guide .step span {
-  font: 650 16px var(--sans);
-  padding-top: 6px;
-}
-.guide .learn {
-  font-weight: 650;
-}
-.guide .chapter > div:first-child {
-  position: sticky;
-  top: 124px;
-}
-.guide .feature .btn {
-  margin-top: 28px;
-}
-.guide .seasonal .text-link {
+.pitch p {
+  max-width: 48ch;
   margin-top: 20px;
 }
+.pitch .actions {
+  margin-top: 28px;
+}
+.jump {
+  padding: 12px 0;
+  gap: 32px;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--body);
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.jump a {
+  padding: 8px 0;
+}
+.jump a:hover {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.showcase {
+  position: relative;
+  min-width: 0;
+}
+.paper,
+.inputs {
+  background: var(--surface);
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shade);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.paper small {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+.paper p,
+.paper label {
+  font-size: 16px;
+  margin: 8px 0 16px;
+}
+.shophead,
+.stub,
+.principal,
+.inputs label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.shophead {
+  font: 28px var(--serif);
+  margin-bottom: 20px;
+}
+.shophead i {
+  font-size: 18px;
+}
+.ticket select,
+.inputs input,
+.inputs select,
+.market-window select,
+.statement-options select,
+.tracing select {
+  min-width: 0;
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 16px;
+  min-height: 44px;
+}
+.farmkit-distribution .showcase {
+  padding-top: 144px;
+}
+.backdrop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: 90%;
+  height: 86%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.ticket {
+  width: min(86%, 408px);
+  border-radius: 12px;
+}
+.ticket select {
+  display: block;
+  width: 100%;
+  margin: 8px 0 24px;
+}
+.ticket p {
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+.ticket strong {
+  display: block;
+  font-size: clamp(20px, 1.7vw, 26px);
+  line-height: 1.25;
+  color: var(--green);
+}
+.stub {
+  border-top: 1px dashed var(--edge);
+  padding-top: 20px;
+  margin-top: 24px;
+  font-size: 14px;
+}
+.stub b {
+  text-align: right;
+}
+.pitch .crop {
+  width: 100%;
+  height: 128px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-top: 32px;
+  display: block;
+}
+.season,
+.plan {
+  max-width: 520px;
+  margin-inline: auto;
+}
+.paper .principal {
+  margin: 24px 0 8px;
+}
+.principal b {
+  font-size: 24px;
+  color: var(--green);
+}
+.season input {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  cursor: pointer;
+}
+.duration {
+  display: grid;
+  grid-template-columns: 72px 1fr 72px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  font-size: 15px;
+}
+.duration b {
+  text-align: right;
+}
+.bar-track {
+  height: 12px;
+  background: var(--wash);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.bar-track span {
+  display: block;
+  background: var(--green);
+  height: 100%;
+  transform-origin: left;
+  transition: transform var(--quick);
+}
+.project-photo,
+.dairy-hero,
+.bestwest .cover:after,
+.farmkit-growth .cover:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.bestwest .cover,
+.farmkit-growth .cover {
+  background: var(--night);
+}
+.bestwest .cover:after,
+.farmkit-growth .cover:after {
+  content: "";
+  background: linear-gradient(90deg, #101f16ee, #101f16a6 43%, transparent 84%);
+  z-index: -1;
+}
+:is(.bestwest, .farmkit-growth) .pitch :is(h1, h2, p, a:not(.btn)) {
+  color: white;
+}
+.farmkit-growth .pitch .btn {
+  background: var(--paper);
+  color: var(--ink);
+}
+.farmkit-growth .pitch .btn:hover {
+  background: var(--inset);
+}
+.farmkit-growth .pitch a:focus-visible {
+  outline-color: white;
+}
+.farmkit-growth .product {
+  padding-block: var(--pad);
+}
+.plan label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+}
+.plan label:hover {
+  color: var(--green);
+}
+.plan input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+}
+.plan input:checked + span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.plan progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin-top: 24px;
+}
+.plan small {
+  margin-top: 8px;
+}
+.dairy-hero {
+  transform: scaleX(-1);
+}
+.bestwest .product {
+  min-height: clamp(520px, 66svh, 760px);
+}
+.bestwest .pitch h1 {
+  font: 32px var(--serif);
+}
+.bestwest .pitch h2 {
+  font-size: clamp(56px, 5.8vw, 88px);
+}
+.farmkit-market .product {
+  padding-block: 40px;
+}
 .farmkit-market .showcase {
-  padding: 32px 0;
+  max-width: 528px;
+  margin: auto;
+  width: 100%;
+}
+.farm-stand {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  min-height: 136px;
+  padding: 20px 24px;
+  margin: -20px -24px 16px;
+  color: white;
+  background: var(--night);
+}
+.farm-stand img,
+.farm-stand:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.farm-stand:before {
+  content: "";
+  background: linear-gradient(20deg, #101d14e6, transparent 95%);
+  z-index: -1;
+}
+.market-window .farm-stand small {
+  color: inherit;
 }
 .market-window,
 .dispatch-ui,
 .statement,
 .quote {
-  background: #fffefb;
-  box-shadow: 0 12px 38px #22332113;
-  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shade);
+  border-radius: 16px;
   overflow: hidden;
-  color: #18392f;
+  color: var(--ink);
   font-size: 15px;
   min-width: 0;
   font-variant-numeric: tabular-nums;
-}
-.market-window {
-  width: min(92%, 495px);
-  box-shadow: 0 20px 48px #0c211744;
 }
 .market-head,
 .basket-bottom,
@@ -79,28 +337,28 @@
   gap: 12px;
 }
 .market-head {
-  padding: 14px 22px;
+  padding: 12px 24px;
   border-bottom: 1px solid var(--line);
 }
 .market-head > b {
   font: 26px var(--serif);
-  letter-spacing: -0.055em;
-  color: var(--rust);
+  letter-spacing: -0.02em;
+  color: var(--green);
 }
 .market-head span,
 .market-window small,
 .stock-row span {
-  font-size: 13px;
-  color: #526359;
+  font-size: 14px;
+  color: var(--muted);
 }
 .basket-button {
   padding: 10px 12px;
   background: var(--wash);
   border-radius: 8px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .basket-button i {
-  margin-right: 6px;
+  margin-right: 8px;
 }
 .market-window h3 {
   font-size: 26px;
@@ -108,7 +366,7 @@
 }
 #shelf,
 #basket {
-  padding: 20px 22px 12px;
+  padding: 20px 24px 12px;
   animation: rise 0.3s var(--ease);
 }
 .stock {
@@ -117,9 +375,9 @@
 .stock-row {
   display: grid;
   grid-template-columns: 56px 1fr auto;
-  gap: 14px;
+  gap: 12px;
   align-items: center;
-  padding: 10px 0;
+  padding: 12px 0;
   border-top: 1px solid var(--line);
 }
 .stock-row img {
@@ -140,33 +398,20 @@
 .stepper button {
   height: 36px;
   width: 36px;
-  border-radius: 50%;
+  border-radius: 8px;
   background: var(--wash);
   font-size: 20px;
-  transition:
-    background 0.18s,
-    color 0.18s;
-}
-.stepper button:hover:enabled,
-.review,
-.next-scan {
-  background: var(--green);
-  color: white;
-}
-button:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 .stepper span {
   text-align: center;
   min-width: 20px;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .basket-bottom {
   border-top: 1px solid var(--line);
-  padding: 16px 22px;
-  background: #fbfaf3;
+  padding: 16px 24px;
+  background: var(--wash);
 }
 .basket-bottom b {
   display: block;
@@ -174,22 +419,62 @@ button:disabled {
 }
 .review,
 .next-scan {
-  padding: 13px 18px;
-  border-radius: 7px;
-  font-weight: 650;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: 600;
 }
 .review i,
 .next-scan i {
-  margin-left: 10px;
-}
-.basket-bottom:has(.review:focus-visible) .review,
-.review:hover,
-.next-scan:hover {
-  background: var(--rust);
+  margin-left: 8px;
 }
 .line-item {
   padding: 8px 0;
 }
+.stepper button:hover:enabled,
+.review,
+.next-scan {
+  background: var(--green);
+  color: white;
+}
+.review:hover,
+.next-scan:hover {
+  background: var(--pine);
+}
+.basket-button:hover {
+  background: var(--inset);
+}
+.record-head small,
+.balances small {
+  color: var(--muted);
+}
+.record-head span,
+.balances b {
+  color: var(--pine);
+}
+.record-head span {
+  font-size: 16px;
+}
+.statement-options a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.statement details:last-child {
+  border-bottom: 0;
+}
+.project-switch button:hover,
+.route-events button:hover {
+  color: var(--green);
+}
+.route-events button:not([aria-pressed="true"]):not(.past) i {
+  color: var(--edge);
+}
+.route-events button.past i {
+  color: var(--green);
+}
+.scan b {
+  font-weight: 500;
+}
+
 .basket-list {
   margin-top: 12px;
 }
@@ -198,16 +483,11 @@ button:disabled {
 .tracing select {
   display: block;
   width: 100%;
-  margin: 6px 0 12px;
-  border-radius: 6px;
-  background: white;
-  border: 1px solid #b7bfb9;
-  padding: 10px 12px;
-  color: var(--ink);
+  margin: 8px 0 12px;
 }
 .options label {
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .no-items {
   font-size: 16px;
@@ -220,17 +500,17 @@ button:disabled {
   display: grid;
   align-items: center;
   grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
-  gap: 7%;
+  gap: clamp(32px, 6vw, 96px);
   padding-block: var(--pad);
 }
 :is(.ledger, .dispatch, .budget, .tracing) h2 {
-  font-size: clamp(40px, 4.2vw, 68px);
+  font-size: clamp(36px, 3.5vw, 52px);
 }
 .record-head {
-  background: var(--green);
-  color: white;
-  padding: 22px 28px;
-  font-weight: 650;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 16px 24px;
+  font-weight: 600;
 }
 .record-head i,
 .statement-options i {
@@ -243,18 +523,18 @@ button:disabled {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  padding: 24px 28px;
+  padding: 24px 24px;
 }
 .balances b {
   display: block;
   font-size: clamp(25px, 2.3vw, 40px);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
 }
 .statement-options {
-  background: #f5f4ee;
-  padding: 12px 28px;
+  background: var(--wash);
+  padding: 12px 24px;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .statement-options select {
   margin: 0;
@@ -262,13 +542,13 @@ button:disabled {
   padding: 8px 12px;
 }
 .statement details {
-  margin: 0 28px;
+  margin: 0 24px;
 }
 .statement summary {
   display: grid;
   grid-template-columns: 62px 1fr 58px 90px 24px;
-  gap: 10px;
-  padding: 18px 0;
+  gap: 12px;
+  padding: 16px 0;
   font: 600 15px var(--sans);
   letter-spacing: 0;
 }
@@ -276,12 +556,12 @@ button:disabled {
   text-align: right;
 }
 .statement summary i {
-  padding: 5px;
-  font-size: 12px;
+  padding: 0;
+  font-size: 14px;
 }
 .statement summary small {
-  font-size: 13px;
-  color: #56685e;
+  font-size: 14px;
+  color: var(--muted);
   font-weight: 500;
 }
 .statement details p {
@@ -299,10 +579,10 @@ button:disabled {
   align-items: baseline;
   position: relative;
   text-align: left;
-  gap: 14px;
-  font-weight: 700;
-  opacity: 0.75;
-  padding: 10px 0 28px;
+  gap: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 12px 0 24px;
 }
 .route-events small {
   display: block;
@@ -312,23 +592,23 @@ button:disabled {
 .route-events button:not(:last-child):after {
   content: "";
   position: absolute;
-  top: 28px;
-  bottom: -10px;
+  top: 26px;
+  bottom: -14px;
   left: 6px;
   width: 2px;
   background: var(--line);
-  transition: background 0.28s;
+  transition: background var(--quick);
 }
 .route-events button.past:after {
   background: var(--green);
 }
 .route-events button[aria-pressed="true"] {
-  color: var(--rust);
+  color: var(--green);
   opacity: 1;
 }
 .route-events button i {
   font-size: 14px;
-  transition: transform 0.24s;
+  transition: transform var(--quick);
 }
 .route-events button[aria-pressed="true"] i {
   transform: scale(1.25);
@@ -336,14 +616,14 @@ button:disabled {
 .scan,
 .lot,
 .quote {
-  animation: rise 0.35s var(--ease);
+  animation: rise 0.32s var(--ease);
 }
 .scan small {
-  color: var(--rust);
-  font-weight: 700;
+  color: var(--green);
+  font-weight: 600;
 }
 .scan h3 {
-  margin: 14px 0;
+  margin: 12px 0;
   font-size: 32px;
 }
 .scan p,
@@ -359,15 +639,15 @@ button:disabled {
 }
 .project-switch button {
   display: block;
-  padding: 14px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
-  font-weight: 650;
+  font-weight: 600;
   width: 100%;
   text-align: left;
-  font-size: 18px;
+  font-size: 16px;
 }
 .project-switch [aria-pressed="true"] {
-  color: var(--rust);
+  color: var(--green);
 }
 .project-switch [aria-pressed="true"]:after {
   content: "✓";
@@ -391,7 +671,7 @@ button:disabled {
 .tracing label {
   display: block;
   margin-top: 24px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .tracing select {
   width: min(100%, 350px);
@@ -400,13 +680,16 @@ button:disabled {
   display: grid;
   grid-template-columns: 1fr 1.2fr;
   background: white;
+  box-shadow: var(--shade);
+  border: 1px solid var(--line);
   align-items: center;
-  border-radius: 8px;
+  border-radius: 16px;
   overflow: hidden;
 }
 .lot img {
   width: 100%;
   height: 100%;
+  min-height: 0;
   object-fit: cover;
 }
 .lot > div {
@@ -421,15 +704,6 @@ button:disabled {
 }
 .lot dd {
   margin: 0;
-}
-.bestwest .wash {
-  background: #e4e9ea;
-}
-.bestwest .dark {
-  background: #243f58;
-}
-.farmkit-capital .record-head {
-  background: #253c36;
 }
 @media (max-width: 1100px) {
   .ledger,
@@ -450,37 +724,17 @@ button:disabled {
   }
   .project-switch {
     display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
+    gap: 16px;
   }
 }
 @media (max-width: 920px) {
   .guide .chapter > div:first-child {
     position: static;
   }
-  .guide .jump {
-    gap: 16px;
-    flex-wrap: wrap;
-    justify-content: start;
-  }
-  .guide .jump a {
-    font-size: 14px;
-  }
-  .guide .pitch h2 {
-    font-size: clamp(40px, 7.8vw, 62px);
-  }
 }
 @media (max-width: 640px) {
   .farmkit-market .showcase {
     padding-block: 0;
-  }
-  .farmkit-market :is(.backdrop, .showcase:before) {
-    display: none;
-  }
-  .market-window {
-    width: 100%;
-    box-shadow: none;
-    border: 1px solid var(--line);
   }
   .market-head,
   .basket-bottom,
@@ -509,10 +763,10 @@ button:disabled {
   .stock-row {
     gap: 8px;
     font-size: 14px;
-    grid-template-columns: 42px 1fr auto;
+    grid-template-columns: 44px 1fr auto;
   }
   .stock-row img {
-    width: 42px;
+    width: 44px;
     height: 48px;
   }
   .stepper {
@@ -531,15 +785,12 @@ button:disabled {
     font-size: 18px;
   }
   .market-window select {
-    font-size: 14px;
+    font-size: 16px;
     padding-inline: 6px;
   }
-  .guide .jump {
-    gap: 4px 16px;
-  }
   .balances {
-    padding: 18px 12px;
-    gap: 6px;
+    padding: 16px 12px;
+    gap: 8px;
   }
   .balances b {
     font-size: 21px;
@@ -580,7 +831,7 @@ button:disabled {
   .route-body,
   .lot {
     grid-template-columns: 1fr;
-    padding: 18px;
+    padding: 16px;
   }
   .route-events button {
     padding: 8px 0;
@@ -621,116 +872,8 @@ button:disabled {
     font-size: 15px;
   }
 }
-/* Product-specific display and controls */
-.bestwest .pitch .btn {
-  background: var(--gold);
-  color: var(--ink);
-}
-.bestwest .pitch .btn:hover {
-  background: white;
-}
-.farmkit-capital .season .principal {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 26px;
-  margin-bottom: 6px;
-}
-.season input {
-  width: 100%;
-  height: 32px;
-  accent-color: var(--green);
-  cursor: pointer;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .season meter::-webkit-meter-optimum-value {
-    transition: width 0.25s var(--ease);
-  }
-}
-.bestwest .cover {
-  background: #1d3949;
-  color: white;
-  position: relative;
-  isolation: isolate;
-}
-.bestwest .cover:after,
-.dairy-hero {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: -2;
-  transform: scaleX(-1);
-}
-.bestwest .cover:after {
-  content: "";
-  background: linear-gradient(90deg, #0e2439e0, #152e45ab 38%, transparent 81%);
-  z-index: -1;
-  transform: none;
-}
-.bestwest .product {
-  min-height: clamp(540px, 66svh, 790px);
-}
-.bestwest .pitch h1,
-.bestwest .pitch h2 {
-  color: #fffef2;
-}
-.bestwest .pitch h1 {
-  font-size: 36px;
-}
-.bestwest .pitch h2 {
-  font-size: clamp(60px, 6.4vw, 108px);
-}
-.farmkit-growth .showcase .plan {
-  transform: rotate(-2deg);
-  background: #fffdf6;
-  box-shadow:
-    6px 6px #e5decb,
-    12px 12px #cbc4b0,
-    0 20px 36px #0b1d1c6e;
-}
-.farmkit-growth .plan label {
-  transition: color 0.22s;
-}
-.farmkit-growth .plan label:hover {
-  color: var(--rust);
-}
-@media (max-width: 920px) {
-  .bestwest .cover:after {
-    background: linear-gradient(90deg, #0e2439da, #1428364d);
-  }
-  .bestwest .pitch {
-    max-width: 540px;
-  }
-}
-@media (max-width: 640px) {
-  .bestwest .pitch h2 {
-    font-size: clamp(44px, 10.8vw, 72px);
-  }
-  .bestwest .product {
-    align-items: end;
-    min-height: 660px;
-  }
-  .bestwest .cover:after {
-    background: linear-gradient(0deg, #0e2439ef, #0e2439b0 46%, transparent);
-  }
-  .dairy-hero {
-    object-position: 18% 50%;
-  }
-}
-
-.inputs .remaining {
-  width: 46%;
-  min-width: 0;
-  color: var(--green);
-  font-weight: 650;
-  background: white;
-  padding: 12px 10px;
-  border-radius: 10px;
-  border: 1px solid #96a79e;
-}
 .repayment {
-  margin: 22px 0 0;
+  margin: 20px 0 0;
 }
 .repayment > div {
   display: flex;
@@ -743,23 +886,344 @@ button:disabled {
   font-weight: 500;
 }
 .repayment dd {
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .repayment div:first-child dd {
   font-size: clamp(22px, 2.5vw, 38px);
   color: var(--green);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
 }
 .inputs .terms {
   font-size: 14px;
 }
 #delivery-credit {
   display: block;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 #free-items {
   display: block;
   color: var(--green);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
+}
+
+/* Printed guides and field notes */
+.process {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 64px);
+  padding: 0;
+  margin: 40px 0 0;
+}
+.step span {
+  display: block;
+  font: 32px/1 var(--serif);
+  color: var(--green);
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.step p,
+.related p {
+  margin-top: 12px;
+  font-size: 16px;
+}
+.feature {
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+.feature .btn {
+  margin-top: 24px;
+}
+.feature img {
+  aspect-ratio: 1.65;
+}
+.feature h2 {
+  font-size: clamp(32px, 3.2vw, 52px);
+}
+.farmkit-growth .feature img,
+.farmkit-market .feature img {
+  order: 1;
+}
+.planner {
+  background: var(--wash);
+}
+.planner .split,
+#questions {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+}
+.inputs {
+  min-width: 0;
+}
+.inputs label {
+  padding: 8px 0;
+  font-weight: 500;
+}
+.inputs input,
+.inputs .remaining {
+  width: 46%;
+}
+.inputs input {
+  text-align: right;
+}
+.inputs input:invalid {
+  border-color: var(--error);
+}
+.result {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 20px;
+  font-weight: 500;
+}
+.formula {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+}
+.examples {
+  margin-top: 32px;
+}
+.examples h3 {
+  margin-bottom: 12px;
+  font: 600 16px var(--sans);
+  letter-spacing: normal;
+}
+.examples button,
+.seasons button {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+  font-size: 15px;
+  font-weight: 500;
+  margin: 4px 8px 4px 0;
+}
+:is(.examples, .seasons) button:hover {
+  background: var(--inset);
+}
+:is(.examples, .seasons) button[aria-pressed="true"] {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+.examples p,
+.harvest {
+  animation: rise 0.32s var(--ease);
+}
+.seasonal,
+.recipe {
+  border-top: 1px solid var(--line);
+  padding-top: var(--pad);
+}
+.seasons {
+  margin: 20px 0 28px;
+}
+.harvest {
+  align-items: center;
+}
+.harvest img {
+  aspect-ratio: 2;
+}
+.harvest h3,
+.recipe h3 {
+  font-size: clamp(28px, 2.5vw, 40px);
+}
+.harvest small {
+  margin-top: 16px;
+  display: block;
+  color: var(--muted);
+}
+.seasonal .text-link {
+  margin-top: 20px;
+}
+.recipe img {
+  margin-top: 24px;
+  aspect-ratio: 2;
+}
+.recipe ul {
+  padding: 16px 0 16px 20px;
+  line-height: 2;
+  font-weight: 500;
+  border-block: 1px solid var(--line);
+}
+#questions {
+  border-top: 1px solid var(--line);
+}
+#questions h2 {
+  font-size: clamp(32px, 3.2vw, 48px);
+}
+#questions details:first-child summary {
+  padding-top: 8px;
+}
+.related {
+  padding-bottom: var(--pad);
+}
+.related h2 {
+  margin-bottom: 28px;
+  font-size: clamp(32px, 3vw, 44px);
+}
+.related h3 {
+  justify-content: space-between;
+  margin-top: 20px;
+}
+.related a:hover {
+  color: var(--green);
+}
+.related img,
+.related .card-tile {
+  aspect-ratio: 2.25;
+  border-radius: 12px;
+}
+.related .card-tile > div {
+  width: 47%;
+}
+.related .split {
+  gap: 32px;
+}
+@media (max-width: 1100px) {
+  .pitch .actions {
+    gap: 8px 16px;
+  }
+  .pitch .btn {
+    padding-inline: 16px;
+    gap: 12px;
+  }
+  .paper,
+  .inputs {
+    padding: 24px;
+  }
+}
+@media (max-width: 920px) {
+  .product,
+  .planner .split,
+  #questions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .product {
+    padding: 40px 0;
+  }
+  .pitch h2,
+  .bestwest .pitch h2 {
+    font-size: clamp(40px, 7vw, 60px);
+    max-width: 16ch;
+    text-wrap: pretty;
+  }
+  .pitch p {
+    max-width: 58ch;
+  }
+  .farmkit-market .showcase,
+  .season,
+  .plan {
+    max-width: none;
+  }
+  .backdrop {
+    width: 94%;
+    height: 92%;
+  }
+  .farmkit-distribution .showcase {
+    padding-top: 96px;
+  }
+  .bestwest .cover:after,
+  .farmkit-growth .cover:after {
+    background: linear-gradient(90deg, #101f16ed, #101f168a);
+  }
+  .bestwest .pitch {
+    max-width: 516px;
+  }
+  .pitch .crop {
+    display: none;
+  }
+  .process {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-top: 28px;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 16px;
+  }
+  .step span {
+    font-size: 24px;
+    padding: 0;
+    border: 0;
+  }
+  .farmkit-growth .feature img,
+  .farmkit-market .feature img {
+    order: 0;
+  }
+  .feature img {
+    aspect-ratio: 2;
+  }
+}
+@media (max-width: 640px) {
+  nav.jump {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) 1fr;
+    gap: 0 12px;
+    font-size: 14px;
+  }
+  .pitch h1 {
+    font-size: 16px;
+  }
+  .pitch h2 {
+    margin-top: 16px;
+  }
+  .pitch .actions {
+    margin-top: 20px;
+  }
+  .paper,
+  .inputs {
+    padding: 20px;
+  }
+  .paper label,
+  .paper p,
+  .inputs label,
+  .duration {
+    font-size: 15px;
+  }
+  .inputs input,
+  .inputs .remaining {
+    padding: 8px;
+    width: 48%;
+  }
+  .duration {
+    gap: 8px;
+    grid-template-columns: 64px 1fr 64px;
+  }
+  .bestwest .product {
+    align-items: end;
+    min-height: 610px;
+  }
+  .bestwest .cover:after {
+    background: linear-gradient(
+      0deg,
+      #101f16f5,
+      #101f16b3 50%,
+      transparent 90%
+    );
+  }
+  .dairy-hero {
+    object-position: 18% 50%;
+  }
+  .seasons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .seasons button,
+  .examples button {
+    padding: 10px 12px;
+  }
+  .seasons button {
+    margin: 0;
+  }
+  .ticket {
+    width: 92%;
+  }
+  .farm-stand {
+    margin: -16px -12px 16px;
+    padding: 16px;
+  }
 }

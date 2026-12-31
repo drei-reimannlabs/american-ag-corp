@@ -1,32 +1,21 @@
-.farmkit-card {
-  --green: #272829;
-  --ink: #262625;
-  color: var(--ink);
-}
 .studio {
-  background: #e7e4df;
-  transition: background-color 0.45s;
-}
-[data-tier="Lavender"] .studio {
-  background: #ece9f3;
-}
-[data-tier="Harvest"] .studio {
-  background: #f4ead8;
+  background: var(--wash);
 }
 .studio-grid {
   display: grid;
   grid-template-columns: 46% 54%;
   align-items: center;
-  padding-block: clamp(68px, 6.7vw, 120px);
+  padding-block: clamp(48px, 5.2vw, 80px);
 }
 .selection h1 {
-  font-size: clamp(27px, 2.5vw, 40px);
   display: flex;
   align-items: center;
-  gap: 0.32em;
+  font: 400 clamp(26px, 2.2vw, 32px) var(--serif);
+  letter-spacing: -0.02em;
 }
 .selection h1 i {
-  font-size: 0.83em;
+  font-size: 24px;
+  margin-right: 12px;
 }
 .editions,
 .card-options,
@@ -38,15 +27,15 @@
 }
 .editions {
   gap: clamp(16px, 2.4vw, 40px);
-  margin: 40px 0 32px;
-  border-bottom: 1px solid #0002;
+  margin: 24px 0 24px;
+  border-bottom: 1px solid var(--line);
   width: fit-content;
 }
 .editions button {
-  font-weight: 650;
-  gap: 10px;
-  font-size: 17px;
-  padding: 14px 0;
+  font-weight: 600;
+  gap: 8px;
+  font-size: 16px;
+  padding: 12px 0;
   position: relative;
 }
 .editions button:after {
@@ -70,13 +59,13 @@
   border: 1px solid #0003;
   box-shadow:
     inset 0 1px #fffa,
-    0 1px 2px #0002;
+    0 1px 2px var(--line);
 }
 .alloy {
-  width: 19px;
-  height: 19px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  transition: transform 0.2s;
+  transition: transform var(--quick);
 }
 [data-color="Harvest"] {
   background: linear-gradient(120deg, #a98044, #f4d8a1 40%, #a58350);
@@ -91,22 +80,47 @@
   animation: rise 0.38s var(--ease);
 }
 .tier-copy h2 {
-  font: italic clamp(78px, 7.5vw, 132px)/1 var(--serif);
-  letter-spacing: -0.055em;
+  font: clamp(64px, 6vw, 92px)/1 var(--serif);
+  letter-spacing: -0.03em;
 }
 .tier-copy strong {
-  font: 700 18px var(--sans);
+  font: 500 16px var(--sans);
   letter-spacing: 0;
   display: block;
-  margin: 14px 0 20px;
+  margin: 8px 0 20px;
+}
+.tier-rates {
+  display: flex;
+  align-items: center;
+  margin: 24px 0 16px;
+}
+.tier-rates > div {
+  padding: 0 24px 0 0;
+  border: 0;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.tier-rates > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+}
+.tier-rates dt {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.tier-rates dd {
+  font: 500 28px/1.15 var(--sans);
+  margin: 0;
+  letter-spacing: -0.02em;
 }
 .tier-copy p {
-  max-width: 23em;
+  max-width: 26em;
   min-height: 4.9em;
   margin: 0;
 }
 .selection .btn {
-  margin-top: 26px;
+  margin-top: 24px;
 }
 .wallet {
   display: flex;
@@ -124,19 +138,19 @@
 .tilt {
   transform: rotate(-9deg) rotateX(var(--x, 6deg)) rotateY(var(--y, -9deg));
   transform-style: preserve-3d;
-  transition: transform 0.5s var(--ease);
+  transition: transform 0.32s var(--ease);
 }
 .flip .metal {
-  transition: transform 0.8s cubic-bezier(0.24, 0.73, 0.25, 1);
+  transition: transform 0.52s var(--ease);
 }
 .flip[aria-pressed="true"] .metal {
   transform: rotateY(180deg);
 }
 .card-options {
-  gap: 26px;
+  gap: 24px;
 }
 .funding {
-  border-radius: 100px;
+  border-radius: 10px;
   background: #0001;
   padding: 4px;
 }
@@ -144,29 +158,29 @@
 .turn {
   height: 40px;
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .funding button {
   padding: 0 24px;
-  border-radius: 100px;
-  transition: background-color 0.25s;
+  border-radius: 6px;
+  transition: background-color var(--quick);
 }
 .funding button[aria-pressed="true"] {
   background: white;
-  box-shadow: 0 1px 4px #0002;
+  box-shadow: 0 1px 4px var(--line);
 }
 .turn {
-  gap: 10px;
+  gap: 8px;
 }
 .turn i {
-  transition: transform 0.38s;
+  transition: transform var(--quick);
 }
 .turn:hover i {
-  transform: rotate(150deg);
+  transform: rotate(45deg);
 }
 .card-caption {
   font-size: 14px;
-  color: #56524f;
+  color: var(--muted);
   line-height: 1.45;
   margin-top: 16px;
   text-align: center;
@@ -177,29 +191,29 @@
 .rails h2,
 .earnings h2,
 .reserve-benefit h2 {
-  font-size: clamp(44px, 4.2vw, 80px);
+  font-size: clamp(36px, 3.8vw, 60px);
 }
 .rails-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 5%;
+  gap: clamp(24px, 4vw, 64px);
   margin-top: 44px;
 }
 .rails-grid h3 {
-  font: 650 clamp(19px, 1.5vw, 26px)/1.2 var(--sans);
+  font: 600 clamp(19px, 1.5vw, 26px)/1.2 var(--sans);
   letter-spacing: -0.03em;
 }
 .rails-grid i {
-  margin-right: 6px;
-  font-size: 1.22em;
+  margin-right: 8px;
+  font-size: 24px;
   vertical-align: middle;
 }
 .rails-grid p,
 .earnings p {
-  font-size: 17px;
+  font-size: 16px;
 }
 .reward-band {
-  background: #eeece6;
+  background: var(--wash);
 }
 .earnings {
   display: grid;
@@ -215,9 +229,9 @@
   align-items: center;
   justify-content: space-between;
   border-top: 1px solid var(--line);
-  padding-block: 18px;
+  padding-block: 16px;
   gap: 12px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .spending small,
 .comparison small {
@@ -225,8 +239,8 @@
   font-size: 14px;
   line-height: 1.45;
   margin-top: 4px;
-  font-weight: 450;
-  color: #534e47;
+  font-weight: 400;
+  color: var(--muted);
 }
 .amount {
   display: flex;
@@ -234,23 +248,24 @@
   gap: 4px;
 }
 .amount input {
-  border: 1px solid #ada79f;
-  padding: 11px 8px;
+  border: 1px solid var(--edge);
+  padding: 10px 8px;
+  text-align: right;
   border-radius: 6px;
   background: var(--paper);
   color: inherit;
-  font-weight: 650;
+  font-weight: 600;
   width: 104px;
 }
 .amount input:invalid,
 .invalid-rewards {
-  color: var(--rust);
-  border-color: var(--rust);
+  color: var(--error);
+  border-color: var(--error);
 }
 .comparison table {
   width: 100%;
   border-collapse: collapse;
-  font-weight: 550;
+  font-weight: 500;
   text-align: right;
   table-layout: fixed;
   font-variant-numeric: tabular-nums;
@@ -258,51 +273,85 @@
 .comparison thead th {
   font: clamp(19px, 1.8vw, 30px) var(--serif);
   letter-spacing: -0.03em;
-  padding-bottom: 15px;
+  padding-bottom: 16px;
 }
 .comparison :is(td, th):first-child {
   width: 33%;
   text-align: left;
 }
 .comparison tbody :is(th, td) {
-  border-top: 1px solid #0002;
-  padding-block: 15px;
+  border-top: 1px solid var(--line);
+  padding-block: 16px;
   overflow-wrap: anywhere;
+}
+.comparison thead th[aria-current="true"] {
+  color: var(--green);
+  box-shadow: inset 0 -2px var(--green);
+}
+.comparison tbody tr:hover {
+  background: var(--inset);
 }
 .comparison tbody th {
   font-weight: 600;
 }
 .comparison tbody b {
-  font-weight: 550;
+  font-weight: 500;
   display: inline-block;
 }
 .swatch {
-  width: 54px;
+  width: 56px;
   aspect-ratio: 1.586;
   border-radius: 4px;
-  margin: 0 0 10px auto;
+  margin: 0 0 8px auto;
 }
 .comparison tbody tr:last-child :is(th, td) {
-  border-top: 2px solid #242424;
+  border-top: 2px solid var(--ink);
   font-size: clamp(16px, 1.48vw, 26px);
   letter-spacing: -0.02em;
 }
 .comparison tbody tr:last-child b {
-  font-weight: 750;
+  font-weight: 600;
 }
 .comparison .calculation-note {
   font-size: 14px;
   line-height: 1.55;
-  color: #534e47;
+  color: var(--muted);
 }
 .reserve-benefit {
-  background: #232427;
-  color: #faf7ee;
   padding: var(--pad) 0;
 }
 .reserve-benefit h2,
 .reserve-benefit .text-link {
-  color: #efd7a9;
+  color: inherit;
+}
+.allowance {
+  font-size: 15px;
+  max-width: 448px;
+  margin-top: 32px;
+  font-variant-numeric: tabular-nums;
+}
+.allowance > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.allowance b {
+  white-space: nowrap;
+}
+.allowance .units {
+  gap: 4px;
+  margin: 12px 0;
+}
+.units span {
+  flex: 1;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--line);
+  transition: background-color var(--quick);
+}
+.units .used {
+  background: var(--paper);
 }
 .reserve-benefit p:first-child {
   margin: 0;
@@ -315,7 +364,7 @@
 }
 .farmkit-card #statement-tier {
   padding: 10px 12px;
-  border: 1px solid #b7bfb9;
+  border: 1px solid var(--edge);
   border-radius: 6px;
   background: white;
   margin: 20px 0 0 12px;
@@ -325,7 +374,7 @@
     grid-template-columns: 47% 53%;
   }
   .editions {
-    gap: 14px;
+    gap: 12px;
   }
   .editions button {
     font-size: 15px;
@@ -352,11 +401,11 @@
   .studio-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    padding-block: 32px 42px;
+    padding-block: 32px 40px;
     text-align: center;
   }
   .editions {
-    margin: 12px auto 6px;
+    margin: 12px auto 8px;
   }
   .selection {
     display: contents;
@@ -379,6 +428,13 @@
     grid-row: 5;
     justify-self: center;
   }
+  .tier-rates {
+    justify-content: center;
+    margin: 16px 0;
+  }
+  .tier-rates > div:last-child {
+    padding-right: 0;
+  }
   .tier-copy h2 {
     font-size: clamp(58px, 12vw, 76px);
   }
@@ -393,7 +449,7 @@
     margin: 8px 0 12px;
   }
   .selection .btn {
-    margin-top: 18px;
+    margin-top: 16px;
   }
   .wallet {
     width: min(100%, 425px);
@@ -425,14 +481,14 @@
   }
   .editions button {
     font-size: 14px;
-    gap: 5px;
+    gap: 4px;
   }
   .alloy {
     width: 13px;
     height: 13px;
   }
   .funding button {
-    padding-inline: 17px;
+    padding-inline: 16px;
   }
   .comparison table {
     font-size: clamp(12px, 3.3vw, 16px);
@@ -461,11 +517,25 @@
   justify-content: space-between;
   gap: 16px;
   border-top: 1px solid var(--line);
-  padding-top: 18px;
+  padding-top: 16px;
   margin-top: 0;
 }
 .saved-month b {
   display: inline-block;
   font-size: 20px;
   overflow-wrap: anywhere;
+}
+@media (max-width: 360px) {
+  .editions {
+    gap: 8px;
+  }
+  .editions button {
+    font-size: 13px;
+  }
+  .swatch {
+    width: 36px;
+  }
+  .comparison thead th {
+    font-size: 13px;
+  }
 }

@@ -21,7 +21,7 @@ export const guides: Record<Exclude<Slug, "farmkit-card">, Guide> & {
     hero: "market",
     intro:
       "Shop directly from farms in all 50 states. Find what’s in season, pay online and pick up on the farm’s schedule.",
-    heading: "A Saturday market, seven days a week.",
+    heading: "How to place a farm order",
     photo: "corn",
     alt: "Sunlight between rows of growing corn",
     steps: [
@@ -61,7 +61,7 @@ export const guides: Record<Exclude<Slug, "farmkit-card">, Guide> & {
     hero: "warehouse",
     intro:
       "Midwest farms choose when we collect their orders. We deliver to customers in 2–3 business days for $2.50 per product.",
-    heading: "From Monday’s sale to the front door.",
+    heading: "From pickup to delivery",
     photo: "solar",
     alt: "Solar panels in an open field",
     steps: [
@@ -101,7 +101,7 @@ export const guides: Record<Exclude<Slug, "farmkit-card">, Guide> & {
     hero: "wheat",
     intro:
       "Lines of credit for active FarmKit farms, with interest rates as low as 1.99%. Cover costs that arrive before your crop sells.",
-    heading: "When seed comes before sales.",
+    heading: "From the first draw to repayment",
     photo: "tractor",
     alt: "A tractor working across a field of grain",
     steps: [
@@ -237,7 +237,7 @@ export const guides: Record<Exclude<Slug, "farmkit-card">, Guide> & {
     hero: "cattle",
     intro:
       "Dairy from FarmKit farms, processed in Wisconsin and Michigan and sold at Target stores across the Midwest.",
-    heading: "A regional route to the dairy case.",
+    heading: "From the milking parlor to the dairy case",
     photo: "solar",
     alt: "Solar array collecting sunlight",
     steps: [

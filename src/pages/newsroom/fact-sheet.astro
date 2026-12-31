@@ -59,10 +59,10 @@ import { issue, address, numbers, facts } from "../../data/facts";
     margin-right: auto;
   }
   .actions :is(a, button):hover {
-    color: var(--rust);
+    color: var(--green);
   }
   .actions i {
-    margin-right: 6px;
+    margin-right: 8px;
   }
   .imprint,
   .stats {
@@ -72,14 +72,14 @@ import { issue, address, numbers, facts } from "../../data/facts";
     gap: 28px;
     border-block: 1px solid var(--green);
     padding-block: 20px;
-    font-weight: 650;
+    font-weight: 600;
   }
   .imprint span {
     font: clamp(21px, 2vw, 30px) var(--serif);
     letter-spacing: -0.025em;
   }
   .imprint i {
-    color: var(--rust);
+    color: var(--green);
     margin-right: 4px;
   }
   .imprint time {
@@ -91,13 +91,13 @@ import { issue, address, numbers, facts } from "../../data/facts";
   .sheet :global(img) {
     display: block;
     width: 100%;
-    height: clamp(154px, 18vw, 268px);
+    height: clamp(152px, 18vw, 268px);
     object-fit: cover;
   }
   .stats strong {
     display: block;
-    font-size: clamp(32px, 4vw, 64px);
-    color: var(--rust);
+    font: 400 clamp(32px, 3.6vw, 56px)/1.1 var(--serif);
+    color: var(--green);
     margin-bottom: 8px;
   }
   .stats {
@@ -108,7 +108,7 @@ import { issue, address, numbers, facts } from "../../data/facts";
   .profiles {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 42px 7%;
+    gap: 40px 6%;
     margin-block: 56px;
   }
   .profiles h2 {

@@ -10,20 +10,32 @@ import Site from "../layouts/Site.astro";
     <div class="doc-head">
       <h1>Website privacy</h1>
       <p>
-        This notice covers the American Agriculture Corporation information
-        site.
+        Learn what this site saves on your device and what information the
+        hosting service receives when you open a page.
       </p>
     </div>
     <div class="doc-grid">
       <aside>
-        December 2026
-        <br />
-        American Agriculture Corporation
-        <br />
-        102 Fulton St, Wausau, WI 54403
+        <nav class="contents" aria-label="On this page">
+          <a href="#browser">
+            What stays in your browser<i class="fa-solid fa-arrow-down"></i>
+          </a>
+          <a href="#requests">
+            Page requests<i class="fa-solid fa-arrow-down"></i>
+          </a>
+          <a href="#links">
+            Links to other services<i class="fa-solid fa-arrow-down"></i>
+          </a>
+        </nav>
+        <time datetime="2026-12">December 2026</time>
+        <address>
+          American Agriculture Corporation
+          <br />
+          102 Fulton St, Wausau, WI 54403
+        </address>
       </aside>
       <article>
-        <h2>What stays in your browser</h2>
+        <h2 id="browser">What stays in your browser</h2>
         <p>
           Site searches, calculator inputs and product examples run in your
           browser. The site doesn’t send those entries to AAC. You can explore
@@ -35,13 +47,13 @@ import Site from "../layouts/Site.astro";
           the whole list. Other people using the same browser profile can see
           saved roles.
         </p>
-        <h2>Page requests</h2>
+        <h2 id="requests">Page requests</h2>
         <p>
           Like other websites, our hosting service receives the network address,
           requested page and browser information needed to serve the site. The
           pages do not include third-party advertising trackers.
         </p>
-        <h2>Links to other services</h2>
+        <h2 id="links">Links to other services</h2>
         <p>
           Our links to FarmKit, Target and Google Maps open other websites.
           Those services have their own privacy practices. Review them before

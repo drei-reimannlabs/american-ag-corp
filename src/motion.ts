@@ -29,7 +29,7 @@ export function initMotion(signal: AbortSignal) {
           : summary.getBoundingClientRect().height + 1;
         animation = panel.animate(
           [{ height: from + "px" }, { height: to + "px" }],
-          { duration: 340, easing: "cubic-bezier(.2,.75,.2,1)" },
+          { duration: 340, easing: "cubic-bezier(.22,1,.36,1)" },
         );
         animation.onfinish = () => {
           panel.open = expanded;
@@ -54,10 +54,10 @@ export function settleValue(node: Element, value: string) {
     node,
     node.animate(
       [
-        { opacity: 0.54, transform: "translateY(3px)" },
+        { opacity: 0.54, transform: "translateY(2px)" },
         { opacity: 1, transform: "none" },
       ],
-      { duration: 210, easing: "cubic-bezier(.2,.72,.3,1)" },
+      { duration: 180, easing: "cubic-bezier(.22,1,.36,1)" },
     ),
   );
 }

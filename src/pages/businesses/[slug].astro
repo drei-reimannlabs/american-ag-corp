@@ -26,22 +26,22 @@ const page = guides[slug];
 const products = {
   "farmkit-market": [
     "Order straight from the farm",
-    "Shop by grower, choose a pickup time or arrange Midwest delivery. Try a basket from one Wisconsin farm, or shop the current Wisconsin market.",
+    "Find a grower in any of the 50 states and order for farm pickup. In the Midwest, you can also have your order delivered.",
     "Try a basket",
   ],
   "farmkit-distribution": [
-    "Your pickup window. Our electric fleet.",
-    "You choose when a driver collects your order. We deliver across the Midwest in 2–3 business days for $2.50 per product.",
+    "Farm deliveries across the Midwest",
+    "Set a pickup window for our electric fleet. We deliver in 2–3 business days for a flat $2.50 per product.",
     "Track a shipment",
   ],
   "farmkit-capital": [
-    "Credit for the months before harvest",
+    "Credit for the growing season",
     "Active FarmKit farms can open a line of credit at rates as low as 1.99%. See how a season of draws and repayments changes the balance.",
     "Account activity",
   ],
   "farmkit-growth": [
-    "Larger loans for a growing farm",
-    "Finance a new dairy barn, packing line or greenhouse with a FarmKit Growth term loan. Build a budget with our team and see where a grant could reduce your payments.",
+    "Term loans for farm expansion",
+    "Plan a new dairy barn, packing line or greenhouse with our team. Compare payments on a large term loan with and without a grant.",
     "Project budgets",
   ],
   bestwest: [
@@ -80,6 +80,16 @@ const toolLabel = {
               class="dairy-hero"
             />
           )}
+          {slug === "farmkit-growth" && (
+            <Photo
+              class="project-photo"
+              src="/greenhouse.jpg"
+              variant="scene"
+              alt=""
+              loading="eager"
+              fetchpriority="high"
+            />
+          )}
           <div class="wrap product">
             <div class="pitch">
               <h1>
@@ -110,24 +120,29 @@ const toolLabel = {
                   How it works <i class="fa-solid fa-arrow-down"></i>
                 </a>
               </div>
+              {slug === "farmkit-capital" && (
+                <Photo class="crop" alt="" src="/wheat.jpg" loading="eager" />
+              )}
             </div>
             {slug !== "bestwest" && (
               <div
                 class="showcase"
                 id={slug === "farmkit-market" ? "experience" : undefined}
               >
-                <Photo
-                  loading="eager"
-                  class="backdrop"
-                  src={"/" + page.hero + ".jpg"}
-                  alt=""
-                />
+                {slug === "farmkit-distribution" && (
+                  <Photo
+                    loading="eager"
+                    class="backdrop"
+                    src={"/" + page.hero + ".jpg"}
+                    alt=""
+                  />
+                )}
                 <Showcase slug={slug} />
               </div>
             )}
           </div>
         </section>
-        <div class="wrap jump">
+        <nav aria-label={name + " sections"} class="wrap jump">
           <a href="#experience">{products[slug][2]}</a>
           <a href="#overview">Overview</a>
           <a href="#approach">
@@ -135,7 +150,6 @@ const toolLabel = {
               {
                 "farmkit-market": "For growers",
                 "farmkit-capital": "Credit options",
-
                 "farmkit-growth": "Seasonal planning",
                 "farmkit-distribution": "Our fleet",
                 bestwest: "Processing",
@@ -143,7 +157,7 @@ const toolLabel = {
             }
           </a>
           <a href="#questions">FAQs</a>
-        </div>
+        </nav>
         {slug !== "farmkit-market" && (
           <div class="wash" id="experience">
             {slug === "farmkit-distribution" && <Dispatch />}
@@ -154,23 +168,23 @@ const toolLabel = {
           </div>
         )}
         {slug === "farmkit-market" && <FieldNotes slug={slug} />}
-        <section class="wrap split chapter" id="overview">
+        <section class="wrap chapter" id="overview">
           <div>
             <h2>{page.heading}</h2>
           </div>
-          <div>
+          <ol class="process">
             {page.steps.map(([title, text], i) => (
-              <div class="step">
-                <span>0{i + 1}</span>
+              <li class="step">
+                <span aria-hidden="true">{i + 1}</span>
                 <div>
                   <h3>{title}</h3>
                   <p>{text}</p>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
-        <section class="dark" id="approach">
+        <section id="approach">
           <div class="wrap split feature">
             <Photo
               src={"/" + page.photo + ".jpg"}
@@ -203,7 +217,7 @@ const toolLabel = {
     )}
     <section class="wrap split chapter" id="questions">
       <div>
-        <h2>Questions about {name}</h2>
+        <h2>{name} FAQs</h2>
       </div>
       <div>
         {page.questions.map(([q, a], index) => (
@@ -218,7 +232,7 @@ const toolLabel = {
       </div>
     </section>
     <section class="wrap related">
-      <h2>Related businesses</h2>
+      <h2>More from AAC</h2>
       <div class="split">
         {page.related.map((key) => {
           const other = businesses.find((b) => b.slug === key)!;

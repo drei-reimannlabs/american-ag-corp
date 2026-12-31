@@ -16,8 +16,8 @@ import { benefits } from "../../data/jobs";
       <div class="doc-head">
         <h1>Employee benefits</h1>
         <p>
-          From the pay range in a job posting to your first year of ownership
-          benefits, here’s how compensation works at AAC.
+          Compare out-of-pocket medical costs, estimate your retirement match
+          and see when your ownership benefits begin.
         </p>
       </div>
       <Photo
@@ -29,7 +29,7 @@ import { benefits } from "../../data/jobs";
       />
       <div class="doc-grid">
         <aside>
-          <nav aria-label="Benefits guide">
+          <nav class="contents" aria-label="Benefits guide">
             {benefits.map(([id, name]) => (
               <a href={"#" + id}>
                 {name} <i class="fa-solid fa-arrow-down"></i>
@@ -212,28 +212,16 @@ import { benefits } from "../../data/jobs";
 </Site>
 <style>
   .benefits-guide :global(.spread) {
-    height: clamp(240px, 30vw, 440px);
+    height: clamp(200px, 22vw, 360px);
     object-position: 50% 44%;
-    margin: 0 0 56px;
+    margin: 0 0 40px;
   }
-  nav a,
   dl > div,
   .match label {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 14px;
-  }
-  nav a {
-    border-bottom: 1px solid var(--line);
-    padding: 14px 0;
-    font-weight: 650;
-  }
-  nav a:hover {
-    color: var(--rust);
-  }
-  nav i {
-    font-size: 14px;
+    gap: 12px;
   }
   article section + section {
     margin-top: 48px;
@@ -244,7 +232,7 @@ import { benefits } from "../../data/jobs";
     margin: 36px 0 0;
   }
   .medical {
-    margin-top: 30px;
+    margin-top: 32px;
   }
   dd {
     font: clamp(24px, 2.1vw, 36px) var(--serif);
@@ -255,37 +243,44 @@ import { benefits } from "../../data/jobs";
   }
   .match {
     background: var(--wash);
-    padding: clamp(18px, 3vw, 44px);
+    padding: clamp(20px, 3vw, 40px);
+    border-radius: 12px;
     margin-top: 28px;
   }
   .match label {
-    font-weight: 650;
+    font-weight: 600;
   }
   .match label b {
     font-size: 24px;
   }
   input {
     width: 100%;
-    margin: 16px 0 30px;
+    margin: 16px 0 28px;
     accent-color: var(--green);
     height: 32px;
     cursor: pointer;
   }
   .match-bar {
-    height: 18px;
-    background: #d9dccd;
-    margin-bottom: 26px;
+    height: 16px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--inset);
+    margin-bottom: 24px;
   }
   .match-bar div {
     height: 100%;
     width: 100%;
     transform-origin: left;
     transform: scaleX(0.2);
-    background: linear-gradient(to right, #a94521 33.33%, var(--green) 33.33%);
-    transition: transform 0.23s var(--ease);
+    background: linear-gradient(
+      to right,
+      var(--edge) 33.33%,
+      var(--green) 33.33%
+    );
+    transition: transform var(--quick);
   }
   .match label b {
-    color: var(--rust);
+    color: var(--green);
   }
   .match small {
     display: block;

@@ -3,7 +3,7 @@ import favicon from "@fortawesome/fontawesome-free/svgs/solid/wheat-awn.svg?url"
 import { ClientRouter, fade } from "astro:transitions";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/dm-serif-text/latin-400.css";
-import "@fontsource/dm-serif-text/latin-400-italic.css";
+
 import "@fortawesome/fontawesome-free/css/fontawesome.css";
 import "@fortawesome/fontawesome-free/css/solid.css";
 import "../style.css";
@@ -17,7 +17,7 @@ interface Props {
   description: string;
 }
 const { title, description } = Astro.props;
-const home = Astro.url.pathname === "/";
+
 const groups = [
   {
     name: "Company",
@@ -37,7 +37,7 @@ const groups = [
 ---
 
 <!doctype html>
-<html lang="en" transition:animate={fade({ duration: "0.32s" })}>
+<html lang="en" transition:animate={fade({ duration: "0.24s" })}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -48,7 +48,7 @@ const groups = [
     <meta property="og:description" content={description} />
     <ClientRouter />
   </head>
-  <body class:list={{ home }}>
+  <body>
     <a class="skip" href="#top">
       Skip to content
     </a>
@@ -103,8 +103,22 @@ const groups = [
               </div>
             </div>
           ))}
-          <a href="/newsroom/">Newsroom</a>
-          <a href="/careers/">Careers</a>
+          <a
+            aria-current={
+              Astro.url.pathname.startsWith("/newsroom/") ? "page" : undefined
+            }
+            href="/newsroom/"
+          >
+            Newsroom
+          </a>
+          <a
+            aria-current={
+              Astro.url.pathname.startsWith("/careers/") ? "page" : undefined
+            }
+            href="/careers/"
+          >
+            Careers
+          </a>
           <a href="/help/" class="compact-link">
             Help center
           </a>

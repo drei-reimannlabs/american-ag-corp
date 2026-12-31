@@ -415,3 +415,58 @@ test("Job seekers can reach the benefits guide and calculate their retirement ma
   await expect(page.locator("#combined")).toHaveText("$0");
   await expect(page.locator("#health")).toContainText("$5,000");
 });
+
+test("The monthly delivery allowance follows the estimate and stops at ten", async ({
+  page,
+}) => {
+  await page.goto("/businesses/farmkit-card/");
+  await page.locator('[data-choice="Lavender"]').click();
+  await expect(page.locator('.comparison th[aria-current="true"]')).toHaveText(
+    "Lavender",
+  );
+  const items = page.getByLabel("Items delivered by FarmKit");
+  for (const [value, used, saved] of [
+    ["0", 0, "$0.00"],
+    ["3", 3, "$7.50"],
+    ["12", 10, "$25.00"],
+  ] as const) {
+    await items.fill(value);
+    await expect(page.locator(".units .used")).toHaveCount(used);
+    await expect(page.locator("[data-quota]")).toHaveText(used + " of 10 used");
+    await expect(page.locator("[data-credit]")).toHaveText(saved);
+  }
+  await items.fill("");
+  await expect(page.locator("[data-credit]")).toHaveText("—");
+  await expect(page.locator(".units .used")).toHaveCount(0);
+});
+
+test("Related business previews use matching frames for metal and photography", async ({
+  page,
+}) => {
+  for (const width of [390, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/businesses/farmkit-market/");
+    const previews = page.locator(".related a > :first-child");
+    const [photo, card] = await previews.evaluateAll((elements) =>
+      elements.map((el) => el.getBoundingClientRect().height),
+    );
+    expect(photo).toBeGreaterThan(100);
+    expect(Math.abs(photo - card)).toBeLessThan(1);
+  }
+});
+
+test("Project preparation and repayment charts expose their current values", async ({
+  page,
+}) => {
+  await page.goto("/businesses/farmkit-growth/");
+  const ready = page.getByRole("progressbar");
+  await expect(ready).toHaveJSProperty("value", 0);
+  await page.getByRole("checkbox").first().check();
+  await expect(ready).toHaveJSProperty("value", 1);
+  await page.goto("/businesses/farmkit-capital/");
+  await page.getByRole("slider").press("End");
+  await expect(page.getByRole("meter").last()).toHaveAttribute(
+    "aria-valuetext",
+    "$130.85",
+  );
+});

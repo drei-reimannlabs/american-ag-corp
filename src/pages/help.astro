@@ -51,11 +51,13 @@ questions.push(
   description="Search questions about shopping, farm pickup, distribution, FarmKit financing and careers."
 >
   <main class="wrap body-page help pad" id="top">
-    <h1 class="page-title">Help center</h1>
-    <p class="intro-text">
-      Look up pickup windows, fees, eligibility and more. For an existing
-      purchase, have the farm name and your confirmation handy.
-    </p>
+    <div class="help-intro">
+      <h1 class="page-title">Help center</h1>
+      <p class="intro-text">
+        Look up pickup windows, fees, eligibility and more. For an existing
+        purchase, have the farm name and your confirmation handy.
+      </p>
+    </div>
     <DirectoryFilter
       noun="question"
       placeholder="Try delivery, interest or ownership"
@@ -65,7 +67,10 @@ questions.push(
       {questions.map(({ q, a, name, href }) => (
         <details data-row data-group={name}>
           <summary>
-            {q}
+            <span>
+              <small>{name}</small>
+              {q}
+            </span>
             <i class="fa-solid fa-plus"></i>
           </summary>
           <p>{a}</p>

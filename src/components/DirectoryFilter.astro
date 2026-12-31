@@ -85,7 +85,7 @@ const plural = noun === "story" ? "stories" : noun + "s";
                 { opacity: 0, transform: "translateY(6px)" },
                 { opacity: 1, transform: "none" },
               ],
-              { duration: 230 },
+              { duration: 220, easing: "cubic-bezier(.22,1,.36,1)" },
             );
         }
         status.textContent =

@@ -13,8 +13,11 @@ import { groceries } from "../data/groceries";
     </button>
   </div>
   <div id="shelf">
-    <h3>Rib River Farm</h3>
-    <small>Marathon County, WI &nbsp; · &nbsp; Pickup or delivery</small>
+    <div class="farm-stand">
+      <Photo src="/market.jpg" alt="" loading="eager" />
+      <h3>Rib River Farm</h3>
+      <small>Marathon County, Wisconsin</small>
+    </div>
     <div class="stock">
       {groceries.map(([title, img, unit, cents]) => (
         <div class="stock-row" data-cents={cents}>
@@ -141,7 +144,7 @@ import { groceries } from "../data/groceries";
         const buttons = rows[i].querySelectorAll("button");
         buttons[0].disabled = !qty;
         buttons[1].disabled = qty === 20;
-        rows[i].querySelector(".stepper span")!.textContent = String(qty);
+        settleValue(rows[i].querySelector(".stepper span")!, String(qty));
       });
       const eligible =
         method.value === reserve.name && Number(collection.value) > 0;
@@ -161,7 +164,7 @@ import { groceries } from "../data/groceries";
         " delivered free · " +
         (reserve.freeItems - covered - Number(used.value)) +
         " remaining this month";
-      shop!.querySelector("[data-count]")!.textContent = String(quantity);
+      settleValue(shop!.querySelector("[data-count]")!, String(quantity));
       shop!.querySelector<HTMLElement>(".no-items")!.hidden = quantity > 0;
       shop!.querySelector<HTMLElement>(".options")!.hidden = !quantity;
       settleValue(shop!.querySelector("#shipping")!, money(shipping));
@@ -190,15 +193,6 @@ import { groceries } from "../data/groceries";
         btn.addEventListener("click", () => {
           counts[i] += j ? 1 : -1;
           update();
-          if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-            toggle.animate(
-              [
-                { transform: "scale(1)" },
-                { transform: "scale(1.06)" },
-                { transform: "scale(1)" },
-              ],
-              { duration: 250 },
-            );
         }),
       ),
     );

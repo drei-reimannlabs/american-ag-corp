@@ -16,30 +16,44 @@ import Site from "../layouts/Site.astro";
     </div>
     <div class="doc-grid">
       <aside>
+        <nav class="contents" aria-label="On this page">
+          <a href="#keyboard">
+            Keyboard controls<i class="fa-solid fa-arrow-down"></i>
+          </a>
+          <a href="#motion">
+            Motion preferences<i class="fa-solid fa-arrow-down"></i>
+          </a>
+          <a href="#offline">
+            Reading offline<i class="fa-solid fa-arrow-down"></i>
+          </a>
+          <a href="#report">
+            Reporting a barrier<i class="fa-solid fa-arrow-down"></i>
+          </a>
+        </nav>
         <a href="/help/" class="text-link">
           Browse the help center <i class="fa-solid fa-arrow-right"></i>
         </a>
       </aside>
       <article>
-        <h2>Keyboard controls</h2>
+        <h2 id="keyboard">Keyboard controls</h2>
         <p>
           Press Tab to reach Skip to content or move through the navigation.
           Enter opens a link. Enter or Space toggles a menu, question or button.
           Escape closes the search window or the open menu.
         </p>
-        <h2>Motion preferences</h2>
+        <h2 id="motion">Motion preferences</h2>
         <p>
           You can turn the FarmKit Card over with the Flip button. Turn on
           reduced motion in your device settings for immediate results in
           calculators and fewer transitions between pages.
         </p>
-        <h2>Reading offline</h2>
+        <h2 id="offline">Reading offline</h2>
         <p>
           Newsroom articles, visitor information and individual job descriptions
           have print controls. You can also use the browser’s print command and
           choose Save as PDF.
         </p>
-        <h2>Reporting a barrier</h2>
+        <h2 id="report">Reporting a barrier</h2>
         <p>
           Write to American Agriculture Corporation, Website Accessibility, 102
           Fulton St, Wausau, WI 54403. Include the page address and what you
